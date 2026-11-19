@@ -18,11 +18,13 @@ import CheckAgain from '../components/errors/CheckAgain'
 import { ERROR_COPY } from '../components/errors/errorCopy'
 import { checkHealth } from '../lib/health'
 
-// Приёмная. Guests get the public pitch; signed-in staff get their files,
-// quick actions and the latest notices. Texts: docs/zlatopryady/copy.md.
+// Приёмная. Guests get the public pitch; players get three blocks (their
+// file, the next session, the latest notices); the GM gets the full desk.
+// Texts: docs/zlatopryady/copy.md.
 export default function Home() {
-    const { user } = useAuth()
-    return user ? <StaffReception user={user} /> : <GuestReception />
+    const { user, isGm } = useAuth()
+    if (!user) return <GuestReception />
+    return isGm ? <StaffReception user={user} /> : <PlayerReception user={user} />
 }
 
 // Guests: the pitch and the sign-in button. When the backend (the GM's
@@ -56,6 +58,7 @@ function GuestReception() {
     )
 }
 
+// The GM: files, quick actions, the request queue, the archive, notices.
 function StaffReception({ user }) {
     const { isGm } = useAuth()
     const navigate = useNavigate()
@@ -116,11 +119,11 @@ function StaffReception({ user }) {
 
             <div className="reception">
                 {characters && mine.length === 0 && (
-                    <Hint>Начните с личного дела. Без него в сны не пускают.</Hint>
+                    <Hint id="reception-first-dossier">Начните с личного дела. Без него в сны не пускают.</Hint>
                 )}
 
                 {!availability.loading && availability.profile && !availability.profile.exists && (
-                    <Hint>Отметьте своё свободное время, чтобы ГМ мог подобрать сессию. <Link to="/calendar?tab=time" className="reception-link">График присутствия →</Link></Hint>
+                    <Hint id="reception-availability">Отметьте своё свободное время, чтобы ГМ мог подобрать сессию. <Link to="/calendar?tab=time" className="reception-link">График присутствия →</Link></Hint>
                 )}
 
                 {nextSession && (
@@ -227,6 +230,169 @@ function StaffReception({ user }) {
                         </div>
                     )}
                 </section>
+            </div>
+
+            {picking && (
+                <Modal title="Чьё исследование?" onClose={() => setPicking(false)} actions={<Button variant="ghost" onClick={() => setPicking(false)}>Отмена</Button>}>
+                    <ul className="ui-pick-list">
+                        {casters.map((c) => (
+                            <li key={c.id}>
+                                <Button variant="secondary" to={`/characters/${c.id}/research`} style={{ width: '100%' }}>
+                                    {c.name} · {className(c.characterClass)}
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                </Modal>
+            )}
+        </div>
+    )
+}
+
+// Players: only what matters today. Their own file (big, «Открыть лист»),
+// the next session and the two latest notices. Everything else waits under
+// «Ещё на сегодня ▾».
+function PlayerReception({ user }) {
+    const navigate = useNavigate()
+    const [characters, setCharacters] = useState(null)
+    const [news, setNews] = useState(null)
+    const [requests, setRequests] = useState(null)
+    const [picking, setPicking] = useState(false)
+    const [nextSession, setNextSession] = useState(undefined) // undefined while loading, null when none
+    const availability = useMyAvailability()
+    const sealed = totalSealed(useSealedCounts(true))
+    const world = useWorldIndex()
+    const fresh = (world || []).filter((a) => a.status === 'OPEN' && a.revealedAt)
+        .sort((a, b) => b.revealedAt.localeCompare(a.revealedAt)).slice(0, 3)
+
+    useEffect(() => {
+        api.get('/api/characters')
+            .then((res) => setCharacters(Array.isArray(res.data) ? res.data : []))
+            .catch(() => setCharacters([]))
+        api.get('/api/requests/mine')
+            .then((res) => setRequests(Array.isArray(res.data) ? res.data : []))
+            .catch(() => setRequests([]))
+        api.get('/api/announcements')
+            .then((res) => {
+                const list = Array.isArray(res.data) ? [...res.data] : []
+                list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                setNews(list.slice(0, 2))
+            })
+            .catch(() => setNews([]))
+        api.get('/api/sessions', { params: { upcoming: true } })
+            .then((res) => setNextSession(res.data[0] || null))
+            .catch(() => setNextSession(null))
+    }, [])
+
+    const mine = (characters || []).filter((c) => c.ownerId === user.userId || c.ownerId == null)
+    const casters = mine.filter((c) => !isNonCaster(c.characterClass))
+    const openResearch = () => {
+        if (casters.length === 1) navigate(`/characters/${casters[0].id}/research`)
+        else setPicking(true)
+    }
+    const pending = (requests || []).filter((r) => r.status === 'PENDING')
+
+    return (
+        <div className="parchment-page">
+            <PageHeader title="Приёмная" subtitle={`Добрый день, ${user.username}.`} />
+
+            <div className="reception">
+                <section aria-labelledby="rc-mine">
+                    <h2 id="rc-mine" className="reception-section-title">{mine.length > 1 ? 'Мои сотрудники' : 'Мой сотрудник'}</h2>
+                    {!characters && <Loader />}
+                    {characters && mine.length === 0 && (
+                        <Dossier className="reception-hero">
+                            <p className="reception-hero-name">Личного дела пока нет</p>
+                            <p className="reception-card-meta">Без него в сны не пускают.</p>
+                            <div className="reception-hero-actions"><Button to="/characters/new">Завести личное дело</Button></div>
+                        </Dossier>
+                    )}
+                    {mine.map((c) => (
+                        <Dossier key={c.id} caseNo={c.id} className="reception-hero">
+                            <p className="reception-hero-name">{c.name}</p>
+                            <p className="reception-card-meta">
+                                {[className(c.characterClass), raceName(c.race)].filter(Boolean).join(', ') || '—'} · {c.level} уровень
+                                {c.approvalStatus === 'PENDING' && ' · на рассмотрении у ГМа'}
+                            </p>
+                            <div className="reception-hero-actions"><Button to={`/characters/${c.id}`}>Открыть лист</Button></div>
+                        </Dossier>
+                    ))}
+                </section>
+
+                <section aria-labelledby="rc-session">
+                    <div className="reception-row">
+                        <h2 id="rc-session" className="reception-section-title">Ближайшая сессия</h2>
+                        <Link to="/calendar?tab=sessions" className="reception-link">Календарь →</Link>
+                    </div>
+                    {nextSession === undefined && <Loader />}
+                    {nextSession === null && <p className="tome-empty">Сессия пока не назначена. ГМ сообщит, когда подберёт время.</p>}
+                    {nextSession && <Dossier className="reception-session"><SessionCard session={nextSession} zone={availability.zone} big /></Dossier>}
+                </section>
+
+                <section aria-labelledby="rc-news">
+                    <div className="reception-row">
+                        <h2 id="rc-news" className="reception-section-title">Объявления</h2>
+                        <Link to="/announcements" className="reception-link">Вся доска →</Link>
+                    </div>
+                    {!news && <Loader />}
+                    {news && news.length === 0 && <p className="tome-empty">Объявлений нет. Секретарша проверит позже.</p>}
+                    {news && news.length > 0 && (
+                        <div className="reception-news">
+                            {news.map((n) => (
+                                <div key={n.id} className="reception-news-item">
+                                    <p className="reception-news-title">{n.title}</p>
+                                    <p className="reception-news-date">{formatDateTime(n.createdAt)}</p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                <details className="reception-more">
+                    <summary className="reception-more-summary">
+                        Ещё на сегодня
+                        {pending.length > 0 && <span className="reception-more-count"> · заявок на рассмотрении: {pending.length}</span>}
+                        {sealed > 0 && <span className="reception-more-count"> · посылок: {sealed}</span>}
+                    </summary>
+                    <div className="reception-more-body">
+                        {!availability.loading && availability.profile && !availability.profile.exists && (
+                            <Hint id="reception-availability">
+                                Отметьте своё свободное время, чтобы ГМ мог подобрать сессию.{' '}
+                                <Link to="/calendar?tab=time" className="reception-link">График присутствия →</Link>
+                            </Hint>
+                        )}
+                        <div className="reception-actions">
+                            <Button variant="secondary" to="/characters/new">Завести ещё одно дело</Button>
+                            <Button variant="secondary" onClick={openResearch} disabled={casters.length === 0}>Исследования</Button>
+                            <Button variant="secondary" to="/chest" className="reception-chest-btn">
+                                <MimicChip count={sealed} size={24} /> Сундучок
+                            </Button>
+                        </div>
+                        {requests && requests.length > 0 && (
+                            <section>
+                                <h3 className="reception-section-title">Мои заявки</h3>
+                                <RequestList requests={[...pending, ...requests.filter((r) => r.status !== 'PENDING').slice(0, 3)]} />
+                            </section>
+                        )}
+                        {fresh.length > 0 && (
+                            <section>
+                                <div className="reception-row">
+                                    <h3 className="reception-section-title">Новое в архиве</h3>
+                                    <Link to="/world" className="reception-link">Весь архив →</Link>
+                                </div>
+                                <div className="reception-news">
+                                    {fresh.map((a) => (
+                                        <Link key={a.slug} to={`/world/${a.slug}`} className="reception-news-item reception-archive-item">
+                                            <p className="reception-news-title">{a.title}</p>
+                                            {a.teaser && <p className="reception-archive-teaser">{a.teaser}</p>}
+                                            <p className="reception-news-date">Открыто {formatDate(a.revealedAt)}</p>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                    </div>
+                </details>
             </div>
 
             {picking && (

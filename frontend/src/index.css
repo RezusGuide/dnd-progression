@@ -524,6 +524,10 @@ body {
   margin: 0.75rem 0;
 }
 .campaign-methods { border: 0; padding: 0; margin: 0 0 0.75rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.campaign-methods legend { font-family: var(--font-label); font-size: 0.75rem; letter-spacing: var(--label-spacing); text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.3rem; }
+.campaign-check { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; cursor: pointer; }
+.campaign-check input { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
+.campaign-help { color: var(--text-muted); margin: 0.25rem 0; }
 
 @media (max-width: 600px) {
   .campaign-card {
@@ -845,8 +849,36 @@ body {
 }
 
 .hall-nav-more,
-.hall-nav-profile { position: relative; }
-.hall-nav-more { display: none; }
+.hall-nav-profile { position: relative; display: inline-flex; }
+
+/* Sealed parcels in the chest: on «Ещё» and on the hamburger. */
+.hall-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+.hall-nav-toggle { position: relative; }
+.hall-nav-toggle-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The hamburger's list: only below 1024px. */
+.hall-nav-drawer { display: none; }
 
 .hall-nav-popup {
   position: absolute;
@@ -937,12 +969,6 @@ body {
 }
 .hall-nav-toggle:hover span { background: var(--accent); }
 
-/* 1024-1199px: the two least used links go into «Ещё». */
-@media (max-width: 1199px) and (min-width: 1024px) {
-  .hall-nav-extra { display: none; }
-  .hall-nav-more { display: inline-flex; }
-}
-
 /* Below 1024px: the hamburger. Menus open inline as plain links. */
 @media (max-width: 1023px) {
   .hall-nav {
@@ -962,11 +988,22 @@ body {
   }
   .hall-nav-toggle { display: flex; }
 
-  /* Collapsed by default; JS toggles .open (see NavBar.jsx) since the menu
-     also needs to auto-close on navigation. max-height (not display) so
-     the collapse/expand can transition instead of snapping. */
-  .hall-nav-links,
+  /* The three main links stay in sight on a row of their own. */
+  .hall-nav-links {
+    flex-basis: 100%;
+    gap: 1.25rem;
+    overflow-x: auto;
+  }
+  .hall-nav-more,
+  .hall-nav-gm { display: none; }
+
+  /* The rest is in the hamburger: collapsed by default; JS toggles .open
+     (see NavBar.jsx) since the menu also needs to auto-close on
+     navigation. max-height (not display) so the collapse/expand can
+     transition instead of snapping. */
+  .hall-nav-drawer,
   .hall-nav-right {
+    display: flex;
     flex-basis: 100%;
     flex-direction: column;
     align-items: flex-start;
@@ -975,7 +1012,7 @@ body {
     overflow: hidden;
     transition: max-height 0.2s ease;
   }
-  .hall-nav-links.open {
+  .hall-nav-drawer.open {
     max-height: 480px;
     gap: 0.25rem;
     margin-top: 0.5rem;
@@ -989,7 +1026,6 @@ body {
     padding-bottom: 0.5rem;
     align-items: stretch;
   }
-  .hall-nav-more { display: none; }
   /* The profile menu is just two more links here. */
   .hall-nav-profile .hall-nav-menu-btn { display: none; }
   .hall-nav-profile-menu,
@@ -1005,7 +1041,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hall-nav-links,
+  .hall-nav-drawer,
   .hall-nav-right { transition: none; }
 }
 
