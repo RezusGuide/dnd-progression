@@ -100,7 +100,7 @@
     "componentsRu": "В, С",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Кислотный всплеск",
+    "nameRu": "Брызги кислоты",
     "descriptionRu": "Метните пузырь кислоты в одну или две цели в пределах дистанции.",
     "classes": [
       "SORCERER",
@@ -121,7 +121,7 @@
     "componentsRu": "В, С",
     "duration": "1 round",
     "durationRu": "1 раунд",
-    "nameRu": "Заговор клинков",
+    "nameRu": "Защита от оружия",
     "descriptionRu": "Защититесь от физического урона, получая сопротивление дробящему, колющему и рубящему урону до начала следующего хода.",
     "classes": [
       "BARD",
@@ -144,10 +144,11 @@
     "componentsRu": "В, С",
     "duration": "1 round",
     "durationRu": "1 раунд",
-    "nameRu": "Замогильный холод",
+    "nameRu": "Леденящее прикосновение",
     "descriptionRu": "Призрачная костлявая рука тянется к существу, поражая его могильным холодом.",
     "classes": [
       "SORCERER",
+      "WARLOCK",
       "WIZARD"
     ],
     "school": "necromancy"
@@ -298,7 +299,7 @@
     "componentsRu": "В, С, М",
     "duration": "1 round",
     "durationRu": "1 раунд",
-    "nameRu": "Послание",
+    "nameRu": "Сообщение",
     "descriptionRu": "Прошепчите сообщение существу по вашему выбору в пределах дистанции, которое услышит только оно.",
     "classes": [
       "BARD",
@@ -447,7 +448,7 @@
     "componentsRu": "В, С",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Удар молнии",
+    "nameRu": "Электрошок",
     "descriptionRu": "Молния срывается с вашей руки в существо, которого вы касаетесь, и оно не может совершать реакции до начала вашего следующего хода.",
     "classes": [
       "SORCERER",
@@ -528,7 +529,7 @@
     "componentsRu": "С",
     "duration": "Concentration, up to 1 round",
     "durationRu": "концентрация, до 1 раунда",
-    "nameRu": "Верный удар",
+    "nameRu": "Меткий удар",
     "descriptionRu": "Сосредоточьтесь на существе, чтобы получить преимущество на следующую атаку против него.",
     "classes": [
       "BARD",
@@ -571,7 +572,7 @@
     "componentsRu": "В, С",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Горящие руки",
+    "nameRu": "Огненные ладони",
     "descriptionRu": "Тонкий лист пламени вырывается из ваших вытянутых пальцев.",
     "classes": [
       "SORCERER",
@@ -641,7 +642,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Огненные стрелы",
+    "nameRu": "Палящий луч",
     "descriptionRu": "Создайте три огненных луча и метните их в цели в пределах дистанции.",
     "school": "evocation"
   },
@@ -701,10 +702,11 @@
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
     "classes": [
+      "DRUID",
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Ледяная буря",
+    "nameRu": "Град",
     "descriptionRu": "Град твёрдого как камень льда обрушивается на землю в цилиндрической области.",
     "school": "evocation"
   },
@@ -746,7 +748,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Цепная молния",
+    "nameRu": "Пляшущая молния",
     "descriptionRu": "Разряд молнии бьёт в цель, а затем перескакивает на другие существа поблизости.",
     "school": "evocation"
   },
@@ -767,7 +769,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Отсроченный огненный шар",
+    "nameRu": "Замедленный огненный шар",
     "descriptionRu": "Луч жёлтого света устремляется к точке, взрываясь огненным шаром, который становится тем разрушительнее, чем дольше тикает перед взрывом.",
     "school": "evocation"
   },
@@ -789,7 +791,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Солнечная вспышка",
+    "nameRu": "Солнечный ожог",
     "descriptionRu": "Ослепительный солнечный свет вспыхивает в радиусе 60 футов, ослепляя существ и нанося тяжёлый лучистый урон.",
     "school": "evocation"
   },
@@ -830,6 +832,7 @@
     "nameRu": "Дружба с животными",
     "descriptionRu": "Убедите зверя, что вы не желаете ему вреда, расположив его к себе на день.",
     "classes": [
+      "BARD",
       "DRUID",
       "RANGER"
     ],
@@ -914,7 +917,7 @@
     "componentsRu": "В, С, М",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Хроматическая сфера",
+    "nameRu": "Цветной шарик",
     "descriptionRu": "Метните сферу энергии, тип урона которой вы выбираете на месте.",
     "classes": [
       "SORCERER",
@@ -935,7 +938,7 @@
     "componentsRu": "В, С, М",
     "duration": "1 round",
     "durationRu": "1 раунд",
-    "nameRu": "Цветной луч",
+    "nameRu": "Сверкающие брызги",
     "descriptionRu": "Ослепительный сноп мерцающих цветных огней ослепляет существ в конусе.",
     "classes": [
       "SORCERER",
@@ -1071,7 +1074,6 @@
       "PALADIN",
       "RANGER",
       "SORCERER",
-      "WARLOCK",
       "WIZARD"
     ],
     "school": "divination"
@@ -1117,7 +1119,6 @@
     "classes": [
       "BARD",
       "SORCERER",
-      "WARLOCK",
       "WIZARD"
     ],
     "school": "illusion"
@@ -1216,7 +1217,7 @@
     "componentsRu": "В, С",
     "duration": "Concentration, up to 10 minutes",
     "durationRu": "концентрация, до 10 минут",
-    "nameRu": "Стремительное отступление",
+    "nameRu": "Поспешное отступление",
     "descriptionRu": "Ваша скорость увеличивается, позволяя совершать Рывок бонусным действием каждый ход.",
     "classes": [
       "SORCERER",
@@ -1241,6 +1242,7 @@
     "nameRu": "Огни фей",
     "descriptionRu": "Предметы и существа в области очерчиваются цветным светом, теряя пользу от невидимости.",
     "classes": [
+      "BARD",
       "DRUID"
     ],
     "school": "evocation"
@@ -1258,7 +1260,7 @@
     "componentsRu": "В, С, М",
     "duration": "1 hour",
     "durationRu": "1 час",
-    "nameRu": "Мнимая жизнь",
+    "nameRu": "Псевдожизнь",
     "descriptionRu": "Укрепите себя некромантическим подобием здоровья, получив временные хиты.",
     "classes": [
       "SORCERER",
@@ -1282,6 +1284,7 @@
     "nameRu": "Падение пёрышком",
     "descriptionRu": "Выберите до пяти падающих существ, замедлив их падение до плавного спуска.",
     "classes": [
+      "BARD",
       "SORCERER",
       "WIZARD"
     ],
@@ -1310,7 +1313,7 @@
   {
     "id": "find-steed",
     "name": "Find Steed",
-    "level": 1,
+    "level": 2,
     "description": "Summon a spirit that takes the form of a loyal, intelligent steed.",
     "castingTime": "10 minutes",
     "castingTimeRu": "10 минут",
@@ -1340,7 +1343,7 @@
     "componentsRu": "В, С",
     "duration": "Concentration, up to 1 hour",
     "durationRu": "концентрация, до 1 часа",
-    "nameRu": "Облако тумана",
+    "nameRu": "Туманное облако",
     "descriptionRu": "Сфера тумана заполняет область, сильно скрывая её.",
     "classes": [
       "DRUID",
@@ -1384,9 +1387,10 @@
     "componentsRu": "В, С, М",
     "duration": "1 minute",
     "durationRu": "1 минута",
-    "nameRu": "Смазка",
+    "nameRu": "Скольжение",
     "descriptionRu": "Скользкая смазка покрывает землю, делая её труднопроходимой и способной сбить существ с ног.",
     "classes": [
+      "SORCERER",
       "WIZARD"
     ],
     "school": "conjuration"
@@ -1507,7 +1511,7 @@
     "componentsRu": "В, С, М",
     "duration": "Concentration, up to 1 hour",
     "durationRu": "концентрация, до 1 часа",
-    "nameRu": "Проклятие",
+    "nameRu": "Сглаз",
     "descriptionRu": "Прокляните существо, чтобы ваши атаки против него наносили дополнительный урон некротической энергией.",
     "classes": [
       "WARLOCK"
@@ -1568,7 +1572,7 @@
     "componentsRu": "С, М",
     "duration": "10 days",
     "durationRu": "10 дней",
-    "nameRu": "Иллюзорный шифр",
+    "nameRu": "Невидимое письмо",
     "descriptionRu": "Напишите сообщение, которое выглядит бессмыслицей для всех, кроме тех, кого вы укажете.",
     "classes": [
       "BARD",
@@ -1639,7 +1643,6 @@
       "BARD",
       "DRUID",
       "RANGER",
-      "SORCERER",
       "WIZARD"
     ],
     "school": "transmutation"
@@ -1848,7 +1851,7 @@
     "componentsRu": "В, С, М",
     "duration": "1 minute",
     "durationRu": "1 минута",
-    "nameRu": "Сон",
+    "nameRu": "Усыпление",
     "descriptionRu": "Существа в области погружаются в волшебную дрёму, слабейшие первыми.",
     "classes": [
       "BARD",
@@ -1953,7 +1956,7 @@
     "componentsRu": "В, С",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Громовая волна",
+    "nameRu": "Волна грома",
     "descriptionRu": "Волна громовой силы прокатывается от вас, отталкивая существ.",
     "classes": [
       "BARD",
@@ -1998,7 +2001,7 @@
     "componentsRu": "В, С, М",
     "duration": "Concentration, up to 1 minute",
     "durationRu": "концентрация, до 1 минуты",
-    "nameRu": "Ведьмин луч",
+    "nameRu": "Ведьмин снаряд",
     "descriptionRu": "Луч потрескивающей энергии бьёт в цель и каждый ход возвращается к вам, вновь нанося урон.",
     "classes": [
       "SORCERER",
@@ -2085,7 +2088,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Изменение облика",
+    "nameRu": "Смена обличья",
     "descriptionRu": "Измените собственное тело - отрастите жабры, когти или примите чужую внешность.",
     "school": "transmutation"
   },
@@ -2212,7 +2215,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Слепота/Глухота",
+    "nameRu": "Глухота/слепота",
     "descriptionRu": "Лишите существо зрения или слуха, если оно не сопротивляется.",
     "school": "necromancy"
   },
@@ -2233,7 +2236,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Искажение",
+    "nameRu": "Размытый образ",
     "descriptionRu": "Ваши очертания расплываются и колеблются, из-за чего в вас труднее попасть.",
     "school": "illusion"
   },
@@ -2293,10 +2296,11 @@
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
       "BARD",
+      "SORCERER",
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Туча кинжалов",
+    "nameRu": "Облако кинжалов",
     "descriptionRu": "Заполните куб 5 футов вращающимися кинжалами, режущими всё, что проходит сквозь него.",
     "school": "conjuration"
   },
@@ -2360,7 +2364,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Венец безумия",
+    "nameRu": "Корона безумия",
     "descriptionRu": "На голове гуманоида возникает венец из зазубренного железа, принуждающий атаковать того, кого вы укажете.",
     "school": "enchantment"
   },
@@ -2427,7 +2431,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Чтение мыслей",
+    "nameRu": "Обнаружение мыслей",
     "descriptionRu": "Прочтите поверхностные мысли одного существа, которое видите в пределах 30 футов.",
     "school": "divination"
   },
@@ -2450,7 +2454,7 @@
       "DRUID",
       "SORCERER"
     ],
-    "nameRu": "Усиление характеристики",
+    "nameRu": "Улучшение характеристики",
     "descriptionRu": "Коснитесь существа и усильте одну из его характеристик, даровав преимущество на связанные с ней проверки.",
     "school": "transmutation"
   },
@@ -2492,7 +2496,7 @@
       "BARD",
       "WARLOCK"
     ],
-    "nameRu": "Пленение внимания",
+    "nameRu": "Речь златоуста",
     "descriptionRu": "Захватывающее выступление отвлекает всех поблизости, ослабляя их бдительность против вас.",
     "school": "enchantment"
   },
@@ -2532,9 +2536,10 @@
     "duration": "Concentration, up to 10 minutes",
     "durationRu": "концентрация, до 10 минут",
     "classes": [
-      "DRUID"
+      "DRUID",
+      "SORCERER"
     ],
-    "nameRu": "Огненный клинок",
+    "nameRu": "Горящий клинок",
     "descriptionRu": "Призовите огненный клинок, пылающий обжигающим пламенем, в свою руку.",
     "school": "evocation"
   },
@@ -2553,9 +2558,10 @@
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
       "DRUID",
+      "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Огненная сфера",
+    "nameRu": "Пылающий шар",
     "descriptionRu": "Огненный шар 5 футов катится по вашей команде, обжигая всё, чего касается.",
     "school": "conjuration"
   },
@@ -2616,6 +2622,7 @@
     "duration": "Concentration, up to 1 minute",
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
+      "BARD",
       "DRUID"
     ],
     "nameRu": "Раскаление металла",
@@ -2684,6 +2691,8 @@
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
     "classes": [
+      "BARD",
+      "SORCERER",
       "WIZARD"
     ],
     "nameRu": "Открывание",
@@ -2818,9 +2827,10 @@
     "durationRu": "концентрация, до 1 часа",
     "classes": [
       "PALADIN",
+      "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Волшебное оружие",
+    "nameRu": "Магическое оружие",
     "descriptionRu": "Немагическое оружие становится магическим, получая бонус к броскам атаки и урона.",
     "school": "transmutation"
   },
@@ -2842,7 +2852,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Зеркальное отражение",
+    "nameRu": "Отражения",
     "descriptionRu": "Три иллюзорные копии вас появляются рядом, сбивая атакующих с толку, какая из них настоящая.",
     "school": "illusion"
   },
@@ -2928,7 +2938,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Иллюзорная сила",
+    "nameRu": "Воображаемая сила",
     "descriptionRu": "Создайте иллюзию, действующую прямо на разум цели, кажущуюся ей совершенно реальной.",
     "school": "illusion"
   },
@@ -3057,7 +3067,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Раскол",
+    "nameRu": "Дребезги",
     "descriptionRu": "Внезапный громкий звенящий звук мучительно поражает существ в области и может расколоть хрупкие предметы.",
     "school": "evocation"
   },
@@ -3075,6 +3085,7 @@
     "duration": "Concentration, up to 10 minutes",
     "durationRu": "концентрация, до 10 минут",
     "classes": [
+      "BARD",
       "CLERIC",
       "RANGER"
     ],
@@ -3100,7 +3111,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Паучье лазание",
+    "nameRu": "Паук",
     "descriptionRu": "Существо обретает способность двигаться вверх, вниз и по вертикальным поверхностям и потолкам, не занимая рук.",
     "school": "transmutation"
   },
@@ -3352,7 +3363,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Ясновидение",
+    "nameRu": "Подсматривание",
     "descriptionRu": "Создайте невидимый сенсор в удалённом месте, позволяющий видеть или слышать через него.",
     "school": "divination"
   },
@@ -3549,7 +3560,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Испуг",
+    "nameRu": "Ужас",
     "descriptionRu": "Спроецируйте фантомный образ своей самой ужасающей ипостаси, обращая существ в конусе в паническое бегство.",
     "school": "illusion"
   },
@@ -3569,6 +3580,7 @@
     "classes": [
       "BARD",
       "CLERIC",
+      "DRUID",
       "WIZARD"
     ],
     "nameRu": "Мнимая смерть",
@@ -3785,7 +3797,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Волшебный круг",
+    "nameRu": "Магический круг",
     "descriptionRu": "Начертите цилиндр защиты 10 футов, ограждающий от выбранного вида внепланарных существ.",
     "school": "abjuration"
   },
@@ -3808,7 +3820,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Большой образ",
+    "nameRu": "Образ",
     "descriptionRu": "Убедительная иллюзия предмета, существа или эффекта, дополненная звуком и запахом.",
     "school": "illusion"
   },
@@ -3909,6 +3921,7 @@
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
     "classes": [
+      "BARD",
       "DRUID",
       "RANGER"
     ],
@@ -3936,7 +3949,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Защита от стихии",
+    "nameRu": "Защита от энергии",
     "descriptionRu": "Существо получает сопротивление одному выбранному вами типу урона на время действия.",
     "school": "abjuration"
   },
@@ -3956,6 +3969,7 @@
     "classes": [
       "CLERIC",
       "PALADIN",
+      "WARLOCK",
       "WIZARD"
     ],
     "nameRu": "Снятие проклятия",
@@ -3979,7 +3993,7 @@
       "CLERIC",
       "PALADIN"
     ],
-    "nameRu": "Оживление",
+    "nameRu": "Возрождение",
     "descriptionRu": "Верните к жизни существо, погибшее не более минуты назад, если его тело осталось целым.",
     "school": "necromancy"
   },
@@ -4023,7 +4037,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Ледяной шторм",
+    "nameRu": "Метель",
     "descriptionRu": "Ледяной дождь и град падают в области, покрывая землю скользким льдом и застилая видимость.",
     "school": "conjuration"
   },
@@ -4041,6 +4055,7 @@
     "duration": "10 minutes",
     "durationRu": "10 минут",
     "classes": [
+      "BARD",
       "CLERIC"
     ],
     "nameRu": "Разговор с мёртвым",
@@ -4103,6 +4118,7 @@
     "duration": "Concentration, up to 1 minute",
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
+      "BARD",
       "SORCERER",
       "WIZARD"
     ],
@@ -4148,10 +4164,11 @@
     "duration": "Concentration, up to 1 minute",
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
+      "SORCERER",
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Вампирское прикосновение",
+    "nameRu": "Прикосновение вампира",
     "descriptionRu": "Ваше прикосновение иссушает жизнь и направляет украденную силу в ваши собственные раны.",
     "school": "necromancy"
   },
@@ -4174,7 +4191,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Дыхание под водой",
+    "nameRu": "Подводное дыхание",
     "descriptionRu": "До десяти согласных существ обретают способность дышать под водой на время действия.",
     "school": "transmutation"
   },
@@ -4325,7 +4342,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Увядание",
+    "nameRu": "Усыхание",
     "descriptionRu": "Некромантическая энергия выжигает влагу и жизнь из существа или враз губит растение.",
     "school": "necromancy"
   },
@@ -4368,7 +4385,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Помрачение",
+    "nameRu": "Смятение",
     "descriptionRu": "Существа в области теряют связь с реальностью, действуя хаотично и непредсказуемо.",
     "school": "enchantment"
   },
@@ -4407,6 +4424,7 @@
     "duration": "Concentration, up to 1 hour",
     "durationRu": "концентрация, до 1 часа",
     "classes": [
+      "DRUID",
       "RANGER"
     ],
     "nameRu": "Призыв лесных созданий",
@@ -4495,7 +4513,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Дверь измерений",
+    "nameRu": "Переносящая дверь",
     "descriptionRu": "Телепортируйте себя и до одного согласного существа в любую видимую вами точку в пределах дистанции.",
     "school": "conjuration"
   },
@@ -4534,8 +4552,7 @@
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
       "DRUID",
-      "SORCERER",
-      "WIZARD"
+      "SORCERER"
     ],
     "nameRu": "Подчинение зверя",
     "descriptionRu": "Захватите контроль над разумом зверя, отдавая ему телепатические приказы, которым он обязан подчиняться.",
@@ -4595,6 +4612,7 @@
     "duration": "10 minutes",
     "durationRu": "10 минут",
     "classes": [
+      "SORCERER",
       "WIZARD"
     ],
     "nameRu": "Огненный щит",
@@ -4618,7 +4636,6 @@
       "BARD",
       "CLERIC",
       "DRUID",
-      "PALADIN",
       "RANGER"
     ],
     "nameRu": "Свобода действий",
@@ -4704,7 +4721,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Обманная местность",
+    "nameRu": "Мираж",
     "descriptionRu": "Заставьте обширную природную местность выглядеть, звучать и пахнуть совершенно иначе.",
     "school": "illusion"
   },
@@ -4921,7 +4938,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Оживление предметов",
+    "nameRu": "Оживление вещей",
     "descriptionRu": "До десяти немагических предметов оживают, повинуясь вашей команде.",
     "school": "transmutation"
   },
@@ -5023,7 +5040,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Ядовитое облако",
+    "nameRu": "Облако смерти",
     "descriptionRu": "Клубящееся ядовитое облако распространяется из выбранной точки, двигаясь по ветру и удушая всё внутри.",
     "school": "conjuration"
   },
@@ -5106,7 +5123,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Связь с иным планом",
+    "nameRu": "Связь с иным миром",
     "descriptionRu": "Отправьте разум к всеведущей сущности за пределами материального мира, рискуя рассудком ради ответов.",
     "school": "divination"
   },
@@ -5145,7 +5162,6 @@
     "duration": "Special",
     "durationRu": "особая",
     "classes": [
-      "BARD",
       "SORCERER",
       "WIZARD"
     ],
@@ -5214,7 +5230,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Сон",
+    "nameRu": "Вещий сон",
     "descriptionRu": "Придайте форму сновидениям существа, отправив ему послание или кошмар из любой точки на том же плане.",
     "school": "illusion"
   },
@@ -5254,6 +5270,7 @@
     "classes": [
       "BARD",
       "CLERIC",
+      "DRUID",
       "PALADIN",
       "WIZARD"
     ],
@@ -5322,7 +5339,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Удержание монстра",
+    "nameRu": "Удержание чудовища",
     "descriptionRu": "Существо парализуется, застыв на месте, если не сможет стряхнуть хватку магии, сковавшей его разум.",
     "school": "enchantment"
   },
@@ -5342,7 +5359,7 @@
     "classes": [
       "CLERIC",
       "DRUID",
-      "RANGER"
+      "SORCERER"
     ],
     "nameRu": "Нашествие насекомых",
     "descriptionRu": "Бурлящее облако кусающейся, жалящей саранчи заполняет область, терзая всё, что оказалось внутри.",
@@ -5407,9 +5424,10 @@
     "durationRu": "концентрация, до 1 часа",
     "classes": [
       "BARD",
+      "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Отвод глаз",
+    "nameRu": "Фальшивый двойник",
     "descriptionRu": "Вы становитесь невидимыми, пока идеальный иллюзорный двойник появляется и действует по вашей команде.",
     "school": "illusion"
   },
@@ -5471,9 +5489,10 @@
       "BARD",
       "CLERIC",
       "DRUID",
+      "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Планарное связывание",
+    "nameRu": "Планарные узы",
     "descriptionRu": "Свяжите небожителя, элементаля, фею или исчадие себе на службу на время действия.",
     "school": "abjuration"
   },
@@ -5495,7 +5514,7 @@
       "CLERIC",
       "PALADIN"
     ],
-    "nameRu": "Воскрешение",
+    "nameRu": "Оживление",
     "descriptionRu": "Верните к жизни существо, умершее не более десяти дней назад, восстановив его тело и призвав обратно его душу.",
     "school": "necromancy"
   },
@@ -5559,7 +5578,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Слежение",
+    "nameRu": "Наблюдение",
     "descriptionRu": "Видьте и слышьте конкретное существо где угодно на том же плане, пока сможете преодолеть его волю.",
     "school": "divination"
   },
@@ -5581,7 +5600,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Личина",
+    "nameRu": "Притворство",
     "descriptionRu": "Каждое выбранное вами существо принимает новый иллюзорный облик, неотличимый вплоть до голоса.",
     "school": "illusion"
   },
@@ -5642,6 +5661,7 @@
     "classes": [
       "BARD",
       "SORCERER",
+      "WARLOCK",
       "WIZARD"
     ],
     "nameRu": "Круг телепортации",
@@ -5729,7 +5749,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Волшебные врата",
+    "nameRu": "Магические врата",
     "descriptionRu": "Открываются два связанных круглых портала, позволяющих всему пройти из одного прямиком в другой.",
     "school": "conjuration"
   },
@@ -5834,7 +5854,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Создание нежити",
+    "nameRu": "Сотворение нежити",
     "descriptionRu": "Поднимите до трёх трупов как гулей, обязанных подчиняться вашим приказам, пока не будут уничтожены.",
     "school": "necromancy"
   },
@@ -5855,7 +5875,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Дезинтеграция",
+    "nameRu": "Распад",
     "descriptionRu": "Тонкий зелёный луч вырывается вперёд и, если попадает достаточно сильно, обращает свою цель в мелкую пыль.",
     "school": "transmutation"
   },
@@ -5898,7 +5918,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Дурной глаз",
+    "nameRu": "Разящее око",
     "descriptionRu": "Ваши глаза чернеют, и существо, на которое вы смотрите, поражается сном, страхом или недугом.",
     "school": "necromancy"
   },
@@ -5938,6 +5958,7 @@
     "duration": "Concentration, up to 1 minute",
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
+      "SORCERER",
       "WARLOCK",
       "WIZARD"
     ],
@@ -5980,7 +6001,6 @@
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
       "SORCERER",
-      "WARLOCK",
       "WIZARD"
     ],
     "nameRu": "Сфера неуязвимости",
@@ -6089,7 +6109,7 @@
       "WARLOCK",
       "WIZARD"
     ],
-    "nameRu": "Массовое внушение",
+    "nameRu": "Множественное внушение",
     "descriptionRu": "Предложите разумный на вид план действий до двенадцати существам сразу, вынуждая каждого последовать ему.",
     "school": "enchantment"
   },
@@ -6111,7 +6131,7 @@
       "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Перемещение земли",
+    "nameRu": "Движение почвы",
     "descriptionRu": "Выкопайте, преобразуйте и переместите обширные участки земли и камня на протяжении действия заклинания.",
     "school": "transmutation"
   },
@@ -6129,9 +6149,10 @@
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
     "classes": [
+      "SORCERER",
       "WIZARD"
     ],
-    "nameRu": "Ледяная сфера Отилюка",
+    "nameRu": "Отилюков ледяной шар",
     "descriptionRu": "Морозный шар льда летит к точке и взрывается, обдавая область замораживающими осколками.",
     "school": "evocation"
   },
@@ -6150,8 +6171,6 @@
     "durationRu": "концентрация, до 1 минуты",
     "classes": [
       "BARD",
-      "SORCERER",
-      "WARLOCK",
       "WIZARD"
     ],
     "nameRu": "Неодолимый танец Отто",
@@ -6192,6 +6211,7 @@
     "duration": "Until dispelled",
     "durationRu": "пока не рассеется",
     "classes": [
+      "BARD",
       "WIZARD"
     ],
     "nameRu": "Запрограммированная иллюзия",
@@ -6298,8 +6318,7 @@
     "duration": "8 hours",
     "durationRu": "8 часов",
     "classes": [
-      "DRUID",
-      "RANGER"
+      "DRUID"
     ],
     "nameRu": "Ветряная поступь",
     "descriptionRu": "Вы и ваши спутники превращаетесь в газообразный, несомый ветром туман, летя быстро и далеко над землёй.",
@@ -6381,6 +6400,8 @@
     "nameRu": "Эфирность",
     "descriptionRu": "Шагните на Пограничный Эфир, получив способность видеть и перемещаться сквозь материальный мир, оставаясь невидимым.",
     "classes": [
+      "BARD",
+      "CLERIC",
       "SORCERER",
       "WARLOCK",
       "WIZARD"
@@ -6444,9 +6465,10 @@
     "componentsRu": "В, С, М",
     "duration": "1 hour",
     "durationRu": "1 час",
-    "nameRu": "Силовая клетка",
+    "nameRu": "Узилище",
     "descriptionRu": "Невидимая клетка или тюрьма из чистой силы возникает, запирая всё внутри.",
     "classes": [
+      "BARD",
       "WARLOCK",
       "WIZARD"
     ],
@@ -6511,6 +6533,7 @@
     "nameRu": "Клинок Морденкайнена",
     "descriptionRu": "Создайте лезвие в форме меча из мерцающей магической энергии, разящее туда, куда вы укажете.",
     "classes": [
+      "BARD",
       "WIZARD"
     ],
     "school": "evocation"
@@ -6528,7 +6551,7 @@
     "componentsRu": "В, С, М",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Смещение плана",
+    "nameRu": "Уход в иной мир",
     "descriptionRu": "Перенеситесь сами и до восьми согласных существ на совершенно другой план бытия.",
     "classes": [
       "CLERIC",
@@ -6552,7 +6575,7 @@
     "componentsRu": "В, С",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Радужный веер",
+    "nameRu": "Радужные брызги",
     "descriptionRu": "Восемь лучей ослепительного разноцветного света вырываются конусом, каждый луч - со своим непредсказуемым эффектом.",
     "classes": [
       "SORCERER",
@@ -6637,7 +6660,7 @@
     "componentsRu": "В, С, М",
     "duration": "Concentration, up to 1 minute",
     "durationRu": "концентрация, до 1 минуты",
-    "nameRu": "Обратная гравитация",
+    "nameRu": "Изменение тяготения",
     "descriptionRu": "Гравитация обращается вспять в цилиндрической области, отправляя всё незакреплённое стремительно вверх вместо падения вниз.",
     "classes": [
       "DRUID",
@@ -6850,6 +6873,7 @@
     "nameRu": "Демиплан",
     "descriptionRu": "Теневая дверь появляется в свободном пространстве, ведя в простую пустую комнату на демиплане, который вы создаёте.",
     "classes": [
+      "SORCERER",
       "WARLOCK",
       "WIZARD"
     ],
@@ -6868,9 +6892,10 @@
     "componentsRu": "В, С",
     "duration": "Concentration, up to 1 hour",
     "durationRu": "концентрация, до 1 часа",
-    "nameRu": "Подчинение монстра",
+    "nameRu": "Подчинение чудовища",
     "descriptionRu": "Захватите контроль над разумом любого существа, каким бы чудовищным оно ни было, отдавая ему телепатические приказы, которым оно обязано подчиняться.",
     "classes": [
+      "BARD",
       "SORCERER",
       "WARLOCK",
       "WIZARD"
@@ -6935,7 +6960,7 @@
     "componentsRu": "В",
     "duration": "1 hour",
     "durationRu": "1 час",
-    "nameRu": "Красноречие",
+    "nameRu": "Находчивость",
     "descriptionRu": "Ваши слова становятся неотразимо убедительными, позволяя заменить любой бросок проверки Харизмы фиксированным высоким результатом и даже обмануть магию, распознающую ложь.",
     "classes": [
       "BARD",
@@ -6976,7 +7001,7 @@
     "componentsRu": "В, С",
     "duration": "Concentration, up to 1 minute",
     "durationRu": "концентрация, до 1 минуты",
-    "nameRu": "Огненное облако",
+    "nameRu": "Воспламеняющаяся туча",
     "descriptionRu": "Клубящееся облако дыма, пронизанное искрами, заполняет область, вспыхивая каждый раунд и опаляя всё внутри.",
     "classes": [
       "SORCERER",
@@ -7038,7 +7063,7 @@
     "componentsRu": "В",
     "duration": "Instantaneous",
     "durationRu": "мгновенная",
-    "nameRu": "Слово силы: оглушение",
+    "nameRu": "Слово силы: ошеломление",
     "descriptionRu": "Произнесите слово силы, мгновенно оглушающее существо без броска, если оно достаточно ранено.",
     "classes": [
       "BARD",
@@ -7214,7 +7239,7 @@
     "nameRu": "Едкое варево Таши",
     "descriptionRu": "Струя кислоты выплёскивается линией, разъедая доспехи и плоть каждый раунд, что существо остаётся внутри неё.",
     "classes": [
-      "WARLOCK",
+      "SORCERER",
       "WIZARD"
     ],
     "school": "evocation"
@@ -7236,9 +7261,7 @@
     "descriptionRu": "Призовите фейского духа, принимающего облик свирепого зверя, сражающегося по вашей команде.",
     "classes": [
       "DRUID",
-      "RANGER",
-      "WARLOCK",
-      "WIZARD"
+      "RANGER"
     ],
     "school": "conjuration"
   },
@@ -7258,9 +7281,7 @@
     "nameRu": "Психическая плеть Таши",
     "descriptionRu": "Хлестните разум существа психической силой, нанося урон и, если урон достаточно велик, лишая его действия или передвижения в этот раунд.",
     "classes": [
-      "BARD",
       "SORCERER",
-      "WARLOCK",
       "WIZARD"
     ],
     "school": "enchantment"
@@ -7435,8 +7456,6 @@
     "classes": [
       "DRUID",
       "RANGER",
-      "SORCERER",
-      "WARLOCK",
       "WIZARD"
     ],
     "school": "conjuration"
@@ -7458,9 +7477,7 @@
     "descriptionRu": "Призовите небесного духа, принимающего ангельский облик, чьё лучезарное присутствие исцеляет союзников и обжигает врагов.",
     "classes": [
       "CLERIC",
-      "PALADIN",
-      "WARLOCK",
-      "WIZARD"
+      "PALADIN"
     ],
     "school": "conjuration"
   },
@@ -7502,7 +7519,972 @@
     "descriptionRu": "Вы и до восьми спутников ненадолго пересекаете мерцающую завесу Эфирного Плана, появляясь в отдалённом месте, где вы уже бывали.",
     "classes": [
       "BARD",
+      "SORCERER",
       "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "eldritch-blast",
+    "name": "Eldritch Blast",
+    "level": 0,
+    "description": "A crackling beam of force strikes a creature; at higher levels you loose more beams.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "120 feet",
+    "rangeRu": "120 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Мистический заряд",
+    "descriptionRu": "Луч потрескивающей силы бьёт в существо; с ростом уровня вы выпускаете больше лучей.",
+    "classes": [
+      "WARLOCK"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "magic-stone",
+    "name": "Magic Stone",
+    "level": 0,
+    "description": "Charge up to three pebbles so they hit like sling bullets driven by magic.",
+    "castingTime": "1 bonus action",
+    "castingTimeRu": "1 бонусное действие",
+    "range": "Touch",
+    "rangeRu": "касание",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "1 minute",
+    "durationRu": "1 минута",
+    "nameRu": "Волшебный камень",
+    "descriptionRu": "Зарядите до трёх камешков, и они бьют как пули пращи, пущенные магией.",
+    "classes": [
+      "DRUID",
+      "WARLOCK"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "infestation",
+    "name": "Infestation",
+    "level": 0,
+    "description": "A swarm of tiny vermin bites a creature and drives it a few steps in a random direction.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "30 feet",
+    "rangeRu": "30 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Нашествие",
+    "descriptionRu": "Рой мелких тварей кусает существо и гонит его на несколько шагов в случайную сторону.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "frostbite",
+    "name": "Frostbite",
+    "level": 0,
+    "description": "Numbing frost forms on a creature, hurting it and making its next weapon attack falter.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Обморожение",
+    "descriptionRu": "Цепенящий иней ранит существо, и его следующая атака оружием слабеет.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "toll-the-dead",
+    "name": "Toll the Dead",
+    "level": 0,
+    "description": "A mournful bell rings near a creature and harms it, more so if it is already wounded.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Погребальный звон",
+    "descriptionRu": "Скорбный колокол звучит возле существа и ранит его, сильнее, если оно уже ранено.",
+    "classes": [
+      "CLERIC",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "necromancy"
+  },
+  {
+    "id": "thunderclap",
+    "name": "Thunderclap",
+    "level": 0,
+    "description": "A burst of thunder around you hurts every creature next to you.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self (5-foot radius)",
+    "rangeRu": "на себя (радиус 5 фт)",
+    "components": "S",
+    "componentsRu": "С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Раскат грома",
+    "descriptionRu": "Удар грома вокруг вас ранит каждое существо рядом с вами.",
+    "classes": [
+      "BARD",
+      "DRUID",
+      "SORCERER",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "create-bonfire",
+    "name": "Create Bonfire",
+    "level": 0,
+    "description": "Kindle a magical bonfire on the ground that burns whoever stands in it.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Сотворение костра",
+    "descriptionRu": "Разожгите на земле волшебный костёр, который обжигает всякого, кто в нём стоит.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "control-flames",
+    "name": "Control Flames",
+    "level": 0,
+    "description": "Make a small fire grow, dim, change colour or take simple shapes.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "S",
+    "componentsRu": "С",
+    "duration": "Instantaneous or 1 hour",
+    "durationRu": "мгновенная или 1 час",
+    "nameRu": "Власть над огнём",
+    "descriptionRu": "Заставьте небольшой огонь разрастись, притухнуть, сменить цвет или принять простую форму.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "mold-earth",
+    "name": "Mold Earth",
+    "level": 0,
+    "description": "Dig, shape or colour a patch of loose earth, or make it hard to cross.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "30 feet",
+    "rangeRu": "30 фт",
+    "components": "S",
+    "componentsRu": "С",
+    "duration": "Instantaneous or 1 hour",
+    "durationRu": "мгновенная или 1 час",
+    "nameRu": "Лепка земли",
+    "descriptionRu": "Копайте, лепите или красьте участок рыхлой земли, или сделайте его труднопроходимым.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "shape-water",
+    "name": "Shape Water",
+    "level": 0,
+    "description": "Move, shape, colour or freeze a small amount of water.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "30 feet",
+    "rangeRu": "30 фт",
+    "components": "S",
+    "componentsRu": "С",
+    "duration": "Instantaneous or 1 hour",
+    "durationRu": "мгновенная или 1 час",
+    "nameRu": "Формование воды",
+    "descriptionRu": "Сдвиньте, слепите, окрасьте или заморозьте немного воды.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "gust",
+    "name": "Gust",
+    "level": 0,
+    "description": "A blast of air pushes a creature or a small object away from you.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "30 feet",
+    "rangeRu": "30 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Шквал",
+    "descriptionRu": "Порыв воздуха отталкивает от вас существо или небольшой предмет.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "cause-fear",
+    "name": "Cause Fear",
+    "level": 1,
+    "description": "Awaken a creature's dread of death so that it is frightened of you.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V",
+    "componentsRu": "В",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Вызов страха",
+    "descriptionRu": "Пробудите в существе ужас перед смертью, и оно испугается вас.",
+    "classes": [
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "necromancy"
+  },
+  {
+    "id": "armor-of-agathys",
+    "name": "Armor of Agathys",
+    "level": 1,
+    "description": "A coat of magical frost gives you temporary hit points and chills whoever strikes you.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self",
+    "rangeRu": "на себя",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "1 hour",
+    "durationRu": "1 час",
+    "nameRu": "Доспех Агатиса",
+    "descriptionRu": "Покров волшебного инея даёт вам временные хиты и морозит каждого, кто вас бьёт.",
+    "classes": [
+      "WARLOCK"
+    ],
+    "school": "abjuration"
+  },
+  {
+    "id": "arms-of-hadar",
+    "name": "Arms of Hadar",
+    "level": 1,
+    "description": "Dark tendrils lash every creature around you and keep them from reacting.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self (10-foot radius)",
+    "rangeRu": "на себя (радиус 10 фт)",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Руки Хадара",
+    "descriptionRu": "Тёмные щупальца хлещут всех вокруг вас и не дают им ответить.",
+    "classes": [
+      "WARLOCK"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "distort-value",
+    "name": "Distort Value",
+    "level": 1,
+    "description": "Make an object look twice as valuable or half as valuable as it really is.",
+    "castingTime": "1 minute",
+    "castingTimeRu": "1 минута",
+    "range": "Touch",
+    "rangeRu": "касание",
+    "components": "V",
+    "componentsRu": "В",
+    "duration": "8 hours",
+    "durationRu": "8 часов",
+    "nameRu": "Искажение цены",
+    "descriptionRu": "Сделайте так, чтобы вещь выглядела вдвое дороже или вдвое дешевле, чем есть.",
+    "classes": [
+      "BARD",
+      "SORCERER",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "illusion"
+  },
+  {
+    "id": "absorb-elements",
+    "name": "Absorb Elements",
+    "level": 1,
+    "description": "When elemental damage hits you, take less of it and add it to your next melee strike.",
+    "castingTime": "1 reaction",
+    "castingTimeRu": "1 реакция",
+    "range": "Self",
+    "rangeRu": "на себя",
+    "components": "S",
+    "componentsRu": "С",
+    "duration": "1 round",
+    "durationRu": "1 раунд",
+    "nameRu": "Поглощение стихий",
+    "descriptionRu": "Когда вас ранит стихия, примите меньше урона и вложите его в следующий удар.",
+    "classes": [
+      "DRUID",
+      "RANGER",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "abjuration"
+  },
+  {
+    "id": "catapult",
+    "name": "Catapult",
+    "level": 1,
+    "description": "Hurl a small object in a straight line so that it strikes whatever it meets.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "S",
+    "componentsRu": "С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Катапульта",
+    "descriptionRu": "Метните небольшой предмет по прямой, и он бьёт во всё, что встретит.",
+    "classes": [
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "chaos-bolt",
+    "name": "Chaos Bolt",
+    "level": 1,
+    "description": "A bolt of shifting energy of a random kind strikes a creature and may leap to another.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "120 feet",
+    "rangeRu": "120 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Снаряд хаоса",
+    "descriptionRu": "Снаряд переменчивой энергии случайного вида бьёт в существо и может перескочить на другое.",
+    "classes": [
+      "SORCERER"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "earth-tremor",
+    "name": "Earth Tremor",
+    "level": 1,
+    "description": "Shake the ground around you, knocking creatures down and loosening the earth.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self (10-foot radius)",
+    "rangeRu": "на себя (радиус 10 фт)",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Дрожь земли",
+    "descriptionRu": "Встряхните землю вокруг себя, сбивая существ с ног и разрыхляя почву.",
+    "classes": [
+      "BARD",
+      "DRUID",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "ice-knife",
+    "name": "Ice Knife",
+    "level": 1,
+    "description": "Throw a shard of ice that bursts into freezing splinters around its target.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "S, M",
+    "componentsRu": "С, М",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Ледяной кинжал",
+    "descriptionRu": "Метните осколок льда, который взрывается ледяной крошкой вокруг цели.",
+    "classes": [
+      "DRUID",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "silvery-barbs",
+    "name": "Silvery Barbs",
+    "level": 1,
+    "description": "Make a creature that just succeeded reroll and give an ally an edge on their next roll.",
+    "castingTime": "1 reaction",
+    "castingTimeRu": "1 реакция",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V",
+    "componentsRu": "В",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Искусная острота",
+    "descriptionRu": "Заставьте преуспевшее существо перебросить кость и дайте союзнику преимущество.",
+    "classes": [
+      "BARD",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "enchantment"
+  },
+  {
+    "id": "blink",
+    "name": "Blink",
+    "level": 3,
+    "description": "At the end of each of your turns you may vanish into the Ethereal Plane and return later.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self",
+    "rangeRu": "на себя",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "1 minute",
+    "durationRu": "1 минута",
+    "nameRu": "Мерцание",
+    "descriptionRu": "В конце каждого хода вы можете ускользнуть на Эфирный план и вернуться позже.",
+    "classes": [
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "slow",
+    "name": "Slow",
+    "level": 3,
+    "description": "Up to six creatures move and act as if time dragged around them.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "120 feet",
+    "rangeRu": "120 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Замедление",
+    "descriptionRu": "До шести существ двигаются и действуют так, будто время вокруг них тянется.",
+    "classes": [
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "greater-invisibility",
+    "name": "Greater Invisibility",
+    "level": 4,
+    "description": "A creature becomes invisible and stays so even while it attacks or casts spells.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Touch",
+    "rangeRu": "касание",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Высшая невидимость",
+    "descriptionRu": "Существо становится невидимым и остаётся таким, даже когда атакует или колдует.",
+    "classes": [
+      "BARD",
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "illusion"
+  },
+  {
+    "id": "mordenkainens-private-sanctum",
+    "name": "Mordenkainen's Private Sanctum",
+    "level": 4,
+    "description": "Seal an area against scrying, teleportation and eavesdropping.",
+    "castingTime": "10 minutes",
+    "castingTimeRu": "10 минут",
+    "range": "120 feet",
+    "rangeRu": "120 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "24 hours",
+    "durationRu": "24 часа",
+    "nameRu": "Кабинет Морденкайнена",
+    "descriptionRu": "Закройте место от подглядывания, телепортации и подслушивания.",
+    "classes": [
+      "WIZARD"
+    ],
+    "school": "abjuration"
+  },
+  {
+    "id": "leomunds-secret-chest",
+    "name": "Leomund's Secret Chest",
+    "level": 4,
+    "description": "Hide a chest on the Ethereal Plane and call it back when you need it.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Touch",
+    "rangeRu": "касание",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Леомундов потайной сундук",
+    "descriptionRu": "Спрячьте сундук на Эфирном плане и призывайте его, когда он нужен.",
+    "classes": [
+      "WIZARD"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "nystuls-magic-aura",
+    "name": "Nystul's Magic Aura",
+    "level": 2,
+    "description": "Give a creature or object a false magical aura that misleads detection spells.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Touch",
+    "rangeRu": "касание",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "24 hours",
+    "durationRu": "24 часа",
+    "nameRu": "Нистулова ложная аура",
+    "descriptionRu": "Наделите существо или вещь ложной магической аурой, которая обманывает обнаружение.",
+    "classes": [
+      "WIZARD"
+    ],
+    "school": "illusion"
+  },
+  {
+    "id": "bigbys-hand",
+    "name": "Bigby's Hand",
+    "level": 5,
+    "description": "A huge hand of force appears and punches, shoves, grabs or shields at your command.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "120 feet",
+    "rangeRu": "120 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Длань Бигби",
+    "descriptionRu": "Огромная рука из силы бьёт, толкает, хватает или прикрывает по вашему слову.",
+    "classes": [
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "magic-jar",
+    "name": "Magic Jar",
+    "level": 6,
+    "description": "Move your soul into a container and from there try to take over nearby bodies.",
+    "castingTime": "1 minute",
+    "castingTimeRu": "1 минута",
+    "range": "Self",
+    "rangeRu": "на себя",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Until dispelled",
+    "durationRu": "пока не рассеется",
+    "nameRu": "Волшебный сосуд",
+    "descriptionRu": "Переместите душу в сосуд и оттуда пытайтесь завладеть телами поблизости.",
+    "classes": [
+      "WIZARD"
+    ],
+    "school": "necromancy"
+  },
+  {
+    "id": "wall-of-thorns",
+    "name": "Wall of Thorns",
+    "level": 6,
+    "description": "Raise a wall of tangled, needle-sharp brush that tears at anyone passing through.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "120 feet",
+    "rangeRu": "120 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Concentration, up to 10 minutes",
+    "durationRu": "концентрация, до 10 минут",
+    "nameRu": "Терновая стена",
+    "descriptionRu": "Поднимите стену спутанных колючих зарослей, которая рвёт каждого, кто сквозь неё идёт.",
+    "classes": [
+      "DRUID"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "astral-projection",
+    "name": "Astral Projection",
+    "level": 9,
+    "description": "You and your companions travel the Astral Plane while your bodies sleep behind.",
+    "castingTime": "1 hour",
+    "castingTimeRu": "1 час",
+    "range": "10 feet",
+    "rangeRu": "10 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Special",
+    "durationRu": "особая",
+    "nameRu": "Проекция в астрал",
+    "descriptionRu": "Вы и спутники странствуете по Астральному плану, пока ваши тела спят.",
+    "classes": [
+      "CLERIC",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "necromancy"
+  },
+  {
+    "id": "foresight",
+    "name": "Foresight",
+    "level": 9,
+    "description": "A creature sees moments ahead: it cannot be surprised and has the edge on its rolls.",
+    "castingTime": "1 minute",
+    "castingTimeRu": "1 минута",
+    "range": "Touch",
+    "rangeRu": "касание",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "8 hours",
+    "durationRu": "8 часов",
+    "nameRu": "Предвидение",
+    "descriptionRu": "Существо видит чуть вперёд: его не застать врасплох, и броски ему удаются лучше.",
+    "classes": [
+      "BARD",
+      "DRUID",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "divination"
+  },
+  {
+    "id": "gate",
+    "name": "Gate",
+    "level": 9,
+    "description": "Open a portal to another plane, or call a named creature through it.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Врата",
+    "descriptionRu": "Откройте проход на другой план или призовите сквозь него существо по имени.",
+    "classes": [
+      "CLERIC",
+      "SORCERER",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "imprisonment",
+    "name": "Imprisonment",
+    "level": 9,
+    "description": "Bind a creature in a magical prison of your choice until a set condition frees it.",
+    "castingTime": "1 minute",
+    "castingTimeRu": "1 минута",
+    "range": "30 feet",
+    "rangeRu": "30 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Until dispelled",
+    "durationRu": "пока не рассеется",
+    "nameRu": "Заточение",
+    "descriptionRu": "Заточите существо в выбранную волшебную темницу, пока его не освободит условие.",
+    "classes": [
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "abjuration"
+  },
+  {
+    "id": "mass-heal",
+    "name": "Mass Heal",
+    "level": 9,
+    "description": "A flood of healing restores a great deal of health spread among many creatures.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Множественное полное исцеление",
+    "descriptionRu": "Поток целительной силы возвращает много здоровья, разделённого между многими.",
+    "classes": [
+      "CLERIC"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "meteor-swarm",
+    "name": "Meteor Swarm",
+    "level": 9,
+    "description": "Four blazing orbs fall from the sky and explode in fire and force.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "1 mile",
+    "rangeRu": "1 миля",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Метеоритный дождь",
+    "descriptionRu": "Четыре пылающих шара падают с неба и взрываются огнём и силой.",
+    "classes": [
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "evocation"
+  },
+  {
+    "id": "power-word-kill",
+    "name": "Power Word Kill",
+    "level": 9,
+    "description": "Speak a word that slays a creature outright if it is weak enough.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V",
+    "componentsRu": "В",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Слово силы: смерть",
+    "descriptionRu": "Произнесите слово, которое убивает существо на месте, если оно достаточно ослаблено.",
+    "classes": [
+      "BARD",
+      "SORCERER",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "enchantment"
+  },
+  {
+    "id": "prismatic-wall",
+    "name": "Prismatic Wall",
+    "level": 9,
+    "description": "Raise a shimmering wall of seven coloured layers, each with its own danger.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "60 feet",
+    "rangeRu": "60 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "10 minutes",
+    "durationRu": "10 минут",
+    "nameRu": "Радужная стена",
+    "descriptionRu": "Поднимите мерцающую стену из семи цветных слоёв, каждый со своей опасностью.",
+    "classes": [
+      "WIZARD"
+    ],
+    "school": "abjuration"
+  },
+  {
+    "id": "shapechange",
+    "name": "Shapechange",
+    "level": 9,
+    "description": "Take the form of a creature you have seen and switch forms while the spell lasts.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self",
+    "rangeRu": "на себя",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Concentration, up to 1 hour",
+    "durationRu": "концентрация, до 1 часа",
+    "nameRu": "Полное превращение",
+    "descriptionRu": "Примите облик виденного существа и меняйте облики, пока длится заклинание.",
+    "classes": [
+      "DRUID",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "storm-of-vengeance",
+    "name": "Storm of Vengeance",
+    "level": 9,
+    "description": "A vast storm cloud brings thunder, acid rain, lightning and hail over a wide area.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Sight",
+    "rangeRu": "в пределах видимости",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Гроза гнева",
+    "descriptionRu": "Огромная грозовая туча обрушивает гром, кислотный дождь, молнии и град на широкую округу.",
+    "classes": [
+      "DRUID"
+    ],
+    "school": "conjuration"
+  },
+  {
+    "id": "time-stop",
+    "name": "Time Stop",
+    "level": 9,
+    "description": "Time stops for everyone but you for a few turns.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self",
+    "rangeRu": "на себя",
+    "components": "V",
+    "componentsRu": "В",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Остановка времени",
+    "descriptionRu": "Время замирает для всех, кроме вас, на несколько ходов.",
+    "classes": [
+      "SORCERER",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "true-polymorph",
+    "name": "True Polymorph",
+    "level": 9,
+    "description": "Turn a creature into another creature or an object, or an object into a creature.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "30 feet",
+    "rangeRu": "30 фт",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Concentration, up to 1 hour",
+    "durationRu": "концентрация, до 1 часа",
+    "nameRu": "Истинное превращение",
+    "descriptionRu": "Превратите существо в другое существо или в предмет, а предмет в существо.",
+    "classes": [
+      "BARD",
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "transmutation"
+  },
+  {
+    "id": "true-resurrection",
+    "name": "True Resurrection",
+    "level": 9,
+    "description": "Bring back a creature long dead, even with no body left, whole and healthy.",
+    "castingTime": "1 hour",
+    "castingTimeRu": "1 час",
+    "range": "Touch",
+    "rangeRu": "касание",
+    "components": "V, S, M",
+    "componentsRu": "В, С, М",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Истинное воскрешение",
+    "descriptionRu": "Верните к жизни давно умершее существо, даже без тела, целым и здоровым.",
+    "classes": [
+      "CLERIC",
+      "DRUID"
+    ],
+    "school": "necromancy"
+  },
+  {
+    "id": "weird",
+    "name": "Weird",
+    "level": 9,
+    "description": "Plunge several creatures into their deepest fears, which wound them each turn.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "120 feet",
+    "rangeRu": "120 фт",
+    "components": "V, S",
+    "componentsRu": "В, С",
+    "duration": "Concentration, up to 1 minute",
+    "durationRu": "концентрация, до 1 минуты",
+    "nameRu": "Смертный ужас",
+    "descriptionRu": "Погрузите несколько существ в их глубочайшие страхи, которые ранят их каждый ход.",
+    "classes": [
+      "WARLOCK",
+      "WIZARD"
+    ],
+    "school": "illusion"
+  },
+  {
+    "id": "wish",
+    "name": "Wish",
+    "level": 9,
+    "description": "Copy any spell up to 8th level, or ask for something greater at a risk.",
+    "castingTime": "1 action",
+    "castingTimeRu": "1 действие",
+    "range": "Self",
+    "rangeRu": "на себя",
+    "components": "V",
+    "componentsRu": "В",
+    "duration": "Instantaneous",
+    "durationRu": "мгновенная",
+    "nameRu": "Исполнение желаний",
+    "descriptionRu": "Повторите любое заклинание до 8 круга или попросите о большем, но с риском.",
+    "classes": [
+      "SORCERER",
       "WIZARD"
     ],
     "school": "conjuration"

@@ -298,7 +298,7 @@ function Catalog({ topics, spells, magic, current, onSelect }) {
             <div className="research-filters">
                 <select className="sheet-input" aria-label="Круг" value={level} onChange={(e) => setLevel(e.target.value)}>
                     <option value="">Все круги</option>
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((l) => <option key={l} value={l}>{l} круг</option>)}
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((l) => <option key={l} value={l}>{l} круг</option>)}
                 </select>
                 <select className="sheet-input" aria-label="Школа" value={school} onChange={(e) => setSchool(e.target.value)}>
                     <option value="">Все школы</option>

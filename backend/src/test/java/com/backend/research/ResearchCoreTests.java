@@ -75,7 +75,8 @@ class ResearchCoreTests {
             assertTrue(ResearchValidator.validate(graph, topic.radius(), anchors, solution).valid(), id);
             topics++;
         }
-        assertEquals(320, topics);
+        // Every spell above cantrips is a topic (396 spells after the stage 13 audit, 42 cantrips).
+        assertEquals(354, topics);
     }
 
     @Test
