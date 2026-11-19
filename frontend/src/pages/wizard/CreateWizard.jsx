@@ -6,15 +6,15 @@ import { Button, Dossier, Loader, PageHeader, Stamp } from '../../components/ui'
 import ErrorScreen from '../../components/errors/ErrorScreen'
 import { ABILITIES, SKILLS, className } from '../../constants/dnd-ru'
 import { spellName } from '../../constants/spellText'
-import { ABILITY_KEYS, abilityMod, formatMod, rulesText, startingHp } from '../../lib/dnd-rules'
+import { ABILITY_KEYS, abilityMod, formatMod, startingHp } from '../../lib/dnd-rules'
 import { useRefData } from '../../lib/refData'
 import {
-    AbilitiesStep, AdmissionStep, BackgroundStep, CampaignStep, CantripsStep, ClassStep, GearStep, IdentityStep,
+    AbilitiesStep, AdmissionStep, BackgroundStep, CantripsStep, ClassStep, GearStep, IdentityStep,
     RaceStep, SkillsStep,
 } from './steps'
 import {
-    CUSTOM, abilitiesValid, campaignReady, cantripLimit, classHitDie, classReady, clearDraft, customBackgroundRow, customRaceRow, finalScores, isManualClass,
-    isPickable, loadDraft, lockedSkills, raceReady, saveDraft, rulesFor, selectedBackground, selectedCampaign, selectedClass, selectedRace, toPayload,
+    CUSTOM, abilitiesValid, cantripLimit, classHitDie, classReady, clearDraft, customBackgroundRow, customRaceRow, finalScores, isManualClass,
+    isPickable, loadDraft, lockedSkills, raceReady, saveDraft, selectedBackground, selectedClass, selectedRace, toPayload,
 } from './wizardModel'
 import '../../styles/sheet.css'
 import '../../styles/wizard.css'
@@ -22,21 +22,20 @@ import '../../styles/wizard.css'
 // Steps in order. `skip` hides a step (cantrips for non-casters);
 // `ready` decides whether "Далее" is allowed.
 const STEPS = [
-    { key: 'campaign', title: 'Кампания', Component: CampaignStep, ready: (d, x) => campaignReady(d, x.campaigns, x.gm) },
     { key: 'race', title: 'Раса', Component: RaceStep,
         ready: (d, x) => {
             if (d.raceKey === CUSTOM) {
                 const total = Object.values(d.customRaceBonuses).reduce((a, b) => a + (b || 0), 0)
                 return isPickable(customRaceRow(x.races)) && d.customRaceName.trim() !== '' && total <= 3
             }
-            return raceReady(d, x.races, x.rules)
+            return raceReady(d, x.races)
         } },
     { key: 'class', title: 'Класс', Component: ClassStep, ready: (d, x) => classReady(d, x.classes, x.gm) },
     { key: 'background', title: 'Предыстория', Component: BackgroundStep,
         ready: (d, x) => (d.backgroundKey === CUSTOM
             ? isPickable(customBackgroundRow(x.backgrounds)) && d.customBackgroundName.trim() !== '' && d.customBackgroundSkills.length === 2
             : !!selectedBackground(d, x.backgrounds)) },
-    { key: 'abilities', title: 'Характеристики', Component: AbilitiesStep, ready: (d, x) => abilitiesValid(d, x.rules) },
+    { key: 'abilities', title: 'Характеристики', Component: AbilitiesStep, ready: (d) => abilitiesValid(d) },
     { key: 'skills', title: 'Навыки и владения', Component: SkillsStep,
         ready: (d, x) => {
             const cls = selectedClass(d, x.classes)
@@ -64,7 +63,6 @@ export default function CreateWizard() {
     const [backgrounds, bgError] = useRefData('backgrounds')
     const [runes, runesError] = useRefData('runes')
     const [spells, setSpells] = useState(null)
-    const [campaigns, setCampaigns] = useState(null)
     const [draft, setDraft] = useState(loadDraft)
     const [submitting, setSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState('')
@@ -72,17 +70,12 @@ export default function CreateWizard() {
 
     useEffect(() => {
         api.get('/api/spells').then((res) => setSpells(Array.isArray(res.data) ? res.data : [])).catch(() => setSpells([]))
-        api.get('/api/campaigns').then((res) => setCampaigns(Array.isArray(res.data) ? res.data : [])).catch(() => setCampaigns([]))
     }, [])
 
     useEffect(() => { if (!sent) saveDraft(draft) }, [draft, sent])
 
-    const campaignId = draft.campaignId
-    const data = useMemo(() => {
-        const list = campaigns || []
-        return { races, classes, backgrounds, runes, spells: spells || [], gm, campaigns: list, rules: rulesFor({ campaignId }, list) }
-    }, [races, classes, backgrounds, runes, spells, gm, campaigns, campaignId])
-    const loaded = races && classes && backgrounds && runes && spells && campaigns
+    const data = useMemo(() => ({ races, classes, backgrounds, runes, spells: spells || [], gm }), [races, classes, backgrounds, runes, spells, gm])
+    const loaded = races && classes && backgrounds && runes && spells
     const loadError = racesError || classesError || bgError || runesError
 
     if (loadError) return <ErrorScreen code={loadError.response ? 500 : 'offline'} />
@@ -104,7 +97,7 @@ export default function CreateWizard() {
         setSubmitting(true)
         setSubmitError('')
         try {
-            const res = await api.post('/api/characters', toPayload(draft, races, classes, data.rules))
+            const res = await api.post('/api/characters', toPayload(draft, races, classes))
             clearDraft()
             setSent(res.data)
             setTimeout(() => navigate(`/characters/${res.data.id}`), 1800)
@@ -188,8 +181,7 @@ function Summary({ draft, data, full = false }) {
     const race = draft.raceKey === CUSTOM ? draft.customRaceName : selectedRace(draft, data.races)?.nameRu
     const cls = selectedClass(draft, data.classes)
     const bg = draft.backgroundKey === CUSTOM ? draft.customBackgroundName : selectedBackground(draft, data.backgrounds)?.nameRu
-    const finals = finalScores(draft, data.races, data.rules)
-    const campaign = selectedCampaign(draft, data.campaigns)
+    const finals = finalScores(draft, data.races)
     const skills = [...lockedSkills(draft, data.races, data.backgrounds), ...draft.raceSkills, ...draft.classSkills]
     const hitDie = classHitDie(draft, cls)
     const hp = hitDie && finals ? startingHp(hitDie, abilityMod(finals.CON), draft.startLevel) : null
@@ -198,7 +190,6 @@ function Summary({ draft, data, full = false }) {
     return (
         <Dossier tab="Сводка дела" className={`wiz-summary-card ${full ? 'is-full' : ''}`}>
             <dl className="wiz-dl">
-                <dt>Кампания</dt><dd>{campaign?.name || (draft.campaignId == null && data.gm ? 'вне кампании' : '—')}</dd>
                 <dt>Имя</dt><dd>{draft.name || '—'}</dd>
                 <dt>Раса</dt><dd>{race || '—'}</dd>
                 <dt>Класс</dt><dd>{cls ? className(cls.key) : '—'}</dd>
@@ -206,10 +197,6 @@ function Summary({ draft, data, full = false }) {
                 {hp != null && <><dt>Хиты</dt><dd>{hp}</dd></>}
                 {full && <><dt>Руна, уровень</dt><dd>{data.runes.find((r) => r.key === draft.runeTier)?.nameRu}, {draft.startLevel} уровень</dd></>}
             </dl>
-            <p className="wiz-sum-line wiz-sum-rules">
-                {campaign ? `Правила кампании: ${rulesText(data.rules)}`
-                    : data.gm ? `Правила книги: ${rulesText(data.rules)}` : 'Правила кампании: выберите кампанию на первом шаге'}
-            </p>
             {finals && (
                 <div className="wiz-sum-abilities">
                     {ABILITY_KEYS.map((k) => (

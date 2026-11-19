@@ -7,7 +7,6 @@ import com.backend.dto.ResearchTopicView;
 import com.backend.entity.Character;
 import com.backend.entity.User;
 import com.backend.exception.ApiException;
-import com.backend.repository.CampaignRepository;
 import com.backend.repository.CharacterRepository;
 import com.backend.repository.GmActionLogRepository;
 import com.backend.repository.KnownSpellRepository;
@@ -37,7 +36,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class ResearchApiTests {
 
     @Autowired private RoleService roleService;
-    @Autowired private CampaignRepository campaignRepository;
     @Autowired private CharacterCreationService creationService;
     @Autowired private AdmissionService admissionService;
     @Autowired private SpellResearchService research;
@@ -59,7 +57,6 @@ class ResearchApiTests {
         r.setBackgroundKey("CLERK");
         r.setAbilityMethod("STANDARD");
         r.setBaseScores(Map.of("STR", 8, "DEX", 14, "CON", 13, "INT", 15, "WIS", 12, "CHA", 10));
-        r.setCampaignId(TestCampaigns.srd(campaignRepository, player).getId());
         Character c = creationService.create(r, player.getId());
         admissionService.approve(admissionService.forCharacter(c.getId(), player).get(0).getId(), null, false, null);
         return characterRepository.findById(c.getId()).orElseThrow();

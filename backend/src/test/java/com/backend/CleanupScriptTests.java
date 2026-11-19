@@ -71,10 +71,9 @@ class CleanupScriptTests {
         schedule(player);
         schedule(test);
 
-        Campaign campaign = TestCampaigns.srd(campaignRepository, gm);
+        Campaign campaign = campaignRepository.save(Campaign.builder().name("Тестовая кампания").owner(gm).build());
         for (User owner : List.of(player, test)) {
             CharacterCreateRequest r = new CharacterCreateRequest();
-            r.setCampaignId(campaign.getId());
             r.setName("Тест " + owner.getUsername());
             r.setRaceKey("Human");
             r.setClassKey("Wizard");
@@ -87,6 +86,8 @@ class CleanupScriptTests {
             r.setStartLevel(1);
             creationService.create(r, owner.getId()); // character, its collections, spells, admission request
         }
+        // Characters belong to the campaign (the script must delete them first).
+        characterRepository.findAll().forEach(ch -> { ch.setCampaign(campaign); characterRepository.save(ch); });
         Character c = characterRepository.findAll().get(0);
         c.getAspects().put("dawn", 3);
         Attack staff = new Attack();

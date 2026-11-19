@@ -1,6 +1,5 @@
 package com.backend;
 
-import com.backend.repository.CampaignRepository;
 import com.backend.dto.CharacterCreateRequest;
 import com.backend.entity.Character;
 import com.backend.entity.User;
@@ -28,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class OptionsTests {
 
     @Autowired private OptionsService optionsService;
-    @Autowired private CampaignRepository campaignRepository;
     @Autowired private CharacterCreationService creationService;
     @Autowired private RoleService roleService;
 
@@ -71,7 +69,6 @@ class OptionsTests {
         r.setBackgroundKey("CLERK");
         r.setAbilityMethod("STANDARD");
         r.setBaseScores(Map.of("STR", 15, "DEX", 14, "CON", 13, "INT", 12, "WIS", 10, "CHA", 8));
-        r.setCampaignId(TestCampaigns.srd(campaignRepository, newPlayer()).getId());
         return r;
     }
 

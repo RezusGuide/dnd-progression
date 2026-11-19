@@ -109,9 +109,6 @@
 .wiz-ability-final { font-size: 0.9rem; color: var(--text-muted); display: inline-flex; gap: 0.5rem; align-items: baseline; }
 .wiz-ability-final strong { font-family: var(--font-mono); color: var(--text); }
 .wiz-bonus-tag { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-text); }
-.wiz-cut { grid-column: 1 / -1; font-size: 0.8rem; color: var(--warning-text, var(--accent-text)); }
-.wiz-rules-line { font-family: var(--font-label); letter-spacing: 0.03em; }
-.wiz-sum-rules { color: var(--text-muted); }
 .wiz-dice { display: inline-flex; gap: 0.3rem; align-items: center; }
 .wiz-die {
   width: 28px;

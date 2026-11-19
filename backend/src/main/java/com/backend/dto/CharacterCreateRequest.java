@@ -13,10 +13,6 @@ import java.util.Map;
  */
 @Data
 public class CharacterCreateRequest {
-    // Step 0: the campaign whose creation rules apply. Required for
-    // players; the GM may leave it empty (book rules).
-    private Long campaignId;
-
     // Step 1: race. raceKey is a key from data/races.json or "CUSTOM".
     private String raceKey;
     private String customRaceName;
