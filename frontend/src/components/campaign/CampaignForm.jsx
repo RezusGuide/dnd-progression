@@ -20,7 +20,7 @@ function toForm(campaign) {
 }
 
 /** The body for POST /api/campaigns and PUT /api/campaigns/{id}. */
-export function campaignBody(form) {
+function campaignBody(form) {
     return {
         name: form.name.trim(),
         description: form.description,

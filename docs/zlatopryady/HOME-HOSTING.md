@@ -69,6 +69,7 @@ notepad "$env:LOCALAPPDATA\zlatopryady\.env.home"
   $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
   ```
   Скопируйте результат в файл. Значение из `application.properties` не подойдёт: с профилем `prod` бэкенд с ним не запустится.
+- `JWT_EXPIRATION=2592000000` — срок пропуска в миллисекундах, 30 дней. Без строки пропуск живёт 24 часа, и после выключения ПК на ночь игроков встречает «Пропуск просрочен». Уже заведённый `.env.home` дополните этой строкой вручную и перезапустите бэкенд.
 - `CORS_ALLOWED_ORIGINS` и `SITE_URL` — адрес сайта на Vercel, например `https://zlatopryady.vercel.app` (без `/` в конце).
 - `SPRING_PROFILES_ACTIVE=prod,home` — оставить как есть.
 

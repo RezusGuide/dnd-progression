@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
 import { classifyApiError } from '../api/apiErrors'
+import { safeNext } from '../api/session'
 import { ERROR_COPY } from '../components/errors/errorCopy'
 import Logo from '../components/brand/Logo'
 import { Button, Dossier, Field, SteamBackground } from '../components/ui'
@@ -14,10 +15,13 @@ export default function Login() {
     const { login } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
-    // Where ProtectedRoute bounced the visitor from, if anywhere.
+    // Where ProtectedRoute bounced the visitor from, or where the expired
+    // pass was noticed (?next=), if anywhere.
+    const params = new URLSearchParams(location.search)
+    const expired = params.get('expired') === '1'
     const from = location.state?.from?.pathname
         ? `${location.state.from.pathname}${location.state.from.search || ''}`
-        : '/'
+        : safeNext(params.get('next'))
 
     const [mode, setMode] = useState('login') // 'login' | 'reset'
     const [email, setEmail] = useState('')
@@ -72,8 +76,10 @@ export default function Login() {
 
                 {mode === 'login' ? (
                     <Dossier tab="Пропуск" className="gate-card">
-                        <h1 className="gate-title">Проходная Санни</h1>
-                        <p className="gate-subtitle">Предъявите пропуск, чтобы пройти в контору.</p>
+                        <h1 className="gate-title">{expired ? 'Пропуск просрочен' : 'Проходная Санни'}</h1>
+                        <p className="gate-subtitle" role={expired ? 'status' : undefined}>
+                            {expired ? 'Пропуск просрочен. Предъявите его снова.' : 'Предъявите пропуск, чтобы пройти в контору.'}
+                        </p>
                         <form onSubmit={handleSubmit} className="gate-form" noValidate={false}>
                             <Field label="Почта" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
                             <Field label="Пароль" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={error} required />

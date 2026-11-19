@@ -62,6 +62,7 @@ public class SecurityConfig {
                         // matching rule, so this has to come before the broader
                         // permitAll or it would never be reached.
                         .requestMatchers(HttpMethod.POST, "/api/auth/recovery-code").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                         .requestMatchers("/api/auth/**").permitAll()
 
                         // Spring Boot forwards uncaught controller exceptions to /error
@@ -117,25 +118,42 @@ public class SecurityConfig {
                 }
 
                 String token = authHeader.substring(7);
-                if (!jwtService.isTokenValid(token)) {
-                    filterChain.doFilter(request, response);
+                var user = jwtService.isTokenValid(token)
+                        ? userRepository.findById(jwtService.extractUserId(token)).orElse(null)
+                        : null;
+                if (user == null) {
+                    // An expired or unknown pass: say so with 401, so the
+                    // site can ask for a new one instead of showing empty
+                    // pages as a guest. Login, setup and health ignore it.
+                    if (ignoresStalePass(request)) {
+                        filterChain.doFilter(request, response);
+                    } else {
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"status\":401,\"message\":\"Пропуск просрочен. Предъявите его снова.\"}");
+                    }
                     return;
                 }
 
-                Long userId = jwtService.extractUserId(token);
-                userRepository.findById(userId).ifPresent(user -> {
-                    List<GrantedAuthority> authorities = new ArrayList<>();
-                    for (Role role : user.getRoles()) {
-                        authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getKey()));
-                    }
-                    UsernamePasswordAuthenticationToken auth =
-                            new UsernamePasswordAuthenticationToken(user, null, authorities);
-                    SecurityContextHolder.getContext().setAuthentication(auth);
-                });
+                List<GrantedAuthority> authorities = new ArrayList<>();
+                for (Role role : user.getRoles()) {
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getKey()));
+                }
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(user, null, authorities);
+                SecurityContextHolder.getContext().setAuthentication(auth);
 
                 filterChain.doFilter(request, response);
             }
         };
+    }
+
+    // Endpoints a stale pass must not block: logging in again, first-time
+    // setup, password reset, liveness. CORS preflight carries no header.
+    static boolean ignoresStalePass(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        if (path.startsWith("/api/health")) return true;
+        return path.startsWith("/api/auth/") && !path.equals("/api/auth/me") && !path.equals("/api/auth/recovery-code");
     }
 
     @Bean

@@ -8,10 +8,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,6 +35,9 @@ class AccessTests {
 
     @Autowired private RoleService roleService;
     @Autowired private JwtService jwtService;
+
+    @Value("${jwt.secret}")
+    private String jwtSecret;
 
     private final HttpClient http = HttpClient.newHttpClient();
 
@@ -99,5 +107,37 @@ class AccessTests {
             assertEquals(200, call("GET", path, token, null), path);
         }
         assertEquals(200, call("PUT", "/api/admin/gm-note", token, "{\"body\":\"Тестовая заметка\"}"));
+    }
+
+    // Signed with the real key, but a day past its expiry.
+    private String expiredToken(User u) {
+        long day = 24L * 60 * 60 * 1000;
+        return Jwts.builder().subject(u.getEmail()).claim("userId", u.getId())
+                .issuedAt(new Date(System.currentTimeMillis() - 2 * day))
+                .expiration(new Date(System.currentTimeMillis() - day))
+                .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret)))
+                .compact();
+    }
+
+    @Test
+    void anExpiredPassGets401() throws Exception {
+        User u = account();
+        String expired = expiredToken(u);
+        assertEquals(200, call("GET", "/api/auth/me", token(u), null));
+        assertEquals(401, call("GET", "/api/auth/me", expired, null));
+        assertEquals(401, call("GET", "/api/auth/me", "not-a-token", null));
+        // Public reads with a stale pass say so too, instead of answering as a guest.
+        assertEquals(401, call("GET", "/api/announcements", expired, null));
+        assertEquals(200, call("GET", "/api/announcements", null, null));
+        // Logging in again and the health check ignore the stale pass.
+        assertEquals(200, call("GET", "/api/health", expired, null));
+        int login = call("POST", "/api/auth/login", expired, "{\"email\":\"" + u.getEmail() + "\",\"password\":\"test-password-123\"}");
+        assertEquals(200, login);
+    }
+
+    @Test
+    void meWithoutAPassIsRefused() throws Exception {
+        int status = call("GET", "/api/auth/me", null, null);
+        assertTrue(status == 401 || status == 403, "guest on /me: " + status);
     }
 }
