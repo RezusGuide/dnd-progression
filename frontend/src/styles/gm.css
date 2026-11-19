@@ -54,6 +54,7 @@
 .gm-staff-table .gm-row.is-picked td, .gm-staff-table .gm-row.is-picked th { background: rgba(244, 182, 61, 0.22); }
 .gm-staff-table th a { color: inherit; }
 .gm-insp { color: var(--accent-text); }
+.gm-lore-closed { display: block; font-size: 0.75rem; color: var(--text-muted); font-style: italic; }
 .gm-approval { font-family: var(--font-label); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
 .gm-approval.is-approved { color: var(--success); }
 .gm-approval.is-pending { color: var(--accent-text); }

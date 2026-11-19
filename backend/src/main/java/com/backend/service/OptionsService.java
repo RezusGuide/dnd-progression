@@ -132,6 +132,18 @@ public class OptionsService {
     }
 
     /**
+     * True when the race / class is closed right now (by the data or the
+     * GM's override) - for characters made before it was closed.
+     */
+    @Transactional(readOnly = true)
+    public boolean isClosed(String kind, String key) {
+        if (key == null) return false;
+        JsonNode entry = data.find(fileFor(kind), key).orElse(null);
+        if (entry == null) return false;
+        return "closed".equals(effective(entry, baseStatus(entry, overrides(kind)), openFlags()));
+    }
+
+    /**
      * GET /api/data/races|classes|backgrounds. Players get allowed and unlockable entries
      * only, with the effective status and no unlock key; the GM gets every
      * entry with its effective status.

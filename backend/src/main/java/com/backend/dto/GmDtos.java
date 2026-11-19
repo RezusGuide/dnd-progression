@@ -21,7 +21,9 @@ public final class GmDtos {
     public record StaffRow(Long id, String name, Long ownerId, String player, String characterClass, String race,
                            int level, int levelCap, String approvalStatus, Long campaignId, String campaignName,
                            Integer hpCurrent, Integer hpMax, int experiencePoints, boolean inspiration,
-                           Long dreamId, Integer dreamNumber, Integer dreamStage, int aspects) {
+                           Long dreamId, Integer dreamNumber, Integer dreamStage, int aspects,
+                           // The race or class was closed by lore after the character was made.
+                           boolean loreClosed) {
     }
 
     public record XpGrant(List<Long> characterIds, Integer amount, String comment) {

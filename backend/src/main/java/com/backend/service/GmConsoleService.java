@@ -51,6 +51,7 @@ public class GmConsoleService {
     private final CharacterRepository characterRepository;
     private final GmNoteRepository noteStore;
     private final GmLogService gmLog;
+    private final OptionsService options;
 
     @Transactional(readOnly = true)
     public Summary summary() {
@@ -89,7 +90,8 @@ public class GmConsoleService {
                     inDream != null ? inDream.getDream().getId() : null,
                     inDream != null ? inDream.getDream().getNumber() : null,
                     inDream != null ? inDream.getImmersionStage() : null,
-                    aspects));
+                    aspects,
+                    options.isClosed(OptionsService.RACE, c.getRace()) || options.isClosed(OptionsService.CLASS, c.getCharacterClass())));
         }
         out.sort(Comparator.comparing(StaffRow::name, String.CASE_INSENSITIVE_ORDER));
         return out;

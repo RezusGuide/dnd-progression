@@ -38,7 +38,7 @@ class OptionsTests {
     @AfterEach
     void reset() {
         optionsService.setStatus("RACE", "Elf", "unlockable");
-        optionsService.setStatus("RACE", "Kenku", "allowed");
+        optionsService.setStatus("RACE", "Tabaxi", "allowed");
         optionsService.setStatus("CLASS", "Fighter", "allowed");
         optionsService.setStatus("RACE", "CUSTOM", "undecided");
         optionsService.setStatus("BACKGROUND", "CUSTOM", "allowed");
@@ -107,10 +107,21 @@ class OptionsTests {
         assertTrue(optionsService.isAllowed(OptionsService.RACE, "Elf", false));
     }
 
+    // Stage 13 lore: kenku are gone (only a form in a dream), druids too.
+    @Test
+    void kenkuAndDruidsAreClosed() throws Exception {
+        assertFalse(playerRaces().containsKey("Kenku"));
+        assertFalse(optionsService.isAllowed(OptionsService.RACE, "Kenku", true));
+        assertFalse(optionsService.isAllowed(OptionsService.CLASS, "Druid", false));
+        assertTrue(optionsService.isClosed(OptionsService.CLASS, "Druid"));
+        assertTrue(optionsService.isClosed(OptionsService.RACE, "Kenku"));
+        assertFalse(optionsService.isClosed(OptionsService.RACE, "Human"));
+    }
+
     @Test
     void gmOverrideWinsOverTheData() throws Exception {
-        optionsService.setStatus("RACE", "Kenku", "closed");
-        assertFalse(playerRaces().containsKey("Kenku"));
+        optionsService.setStatus("RACE", "Tabaxi", "closed");
+        assertFalse(playerRaces().containsKey("Tabaxi"));
 
         optionsService.setStatus("RACE", "Half-Orc", "allowed");
         assertEquals("allowed", playerRaces().get("Half-Orc").get("status").asText());
@@ -131,7 +142,7 @@ class OptionsTests {
     @Test
     void nonSrdRaceTakesFlexibleBonusesAndTypedTraits() {
         User player = newPlayer();
-        CharacterCreateRequest r = fighter("Kenku");
+        CharacterCreateRequest r = fighter("Tabaxi");
         assertThrows(ApiException.class, () -> creationService.create(r, player.getId())); // bonuses required
 
         r.setFlexibleBonuses(Map.of("DEX", 2, "WIS", 1));
@@ -145,7 +156,7 @@ class OptionsTests {
         assertTrue(c.getFeaturesAndTraits().contains("Размер: Маленький."));
         assertTrue(c.getFeaturesAndTraits().contains("Черты из книги."));
 
-        CharacterCreateRequest bad = fighter("Kenku");
+        CharacterCreateRequest bad = fighter("Tabaxi");
         bad.setFlexibleBonuses(Map.of("DEX", 2, "WIS", 2));
         assertThrows(ApiException.class, () -> creationService.create(bad, player.getId()));
     }

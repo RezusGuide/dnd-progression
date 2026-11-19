@@ -90,6 +90,23 @@ class GmConsoleTests {
         assertEquals("APPROVED", row.approvalStatus());
         assertNull(row.dreamNumber());
         assertNotNull(row.player());
+        assertFalse(row.loreClosed());
+    }
+
+    // Stage 13: kenku and druids are closed by lore; characters made
+    // before that stay, with a mark in the staff table.
+    @Test
+    void kenkuAndDruidsAreMarkedClosedByLore() {
+        Character kenku = hero("Кар", 0);
+        kenku.setRace("Kenku");
+        characterRepository.save(kenku);
+        Character druid = hero("Листва", 0);
+        druid.setCharacterClass("Druid");
+        characterRepository.save(druid);
+
+        List<StaffRow> rows = console.staff();
+        assertTrue(rows.stream().filter(r -> r.id().equals(kenku.getId())).findFirst().orElseThrow().loreClosed());
+        assertTrue(rows.stream().filter(r -> r.id().equals(druid.getId())).findFirst().orElseThrow().loreClosed());
     }
 
     @Test

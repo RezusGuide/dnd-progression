@@ -85,39 +85,6 @@
     "source": "PH14"
   },
   {
-    "key": "Druid",
-    "nameRu": "Друид",
-    "hitDie": 8,
-    "saves": [
-      "INT",
-      "WIS"
-    ],
-    "skillChoice": {
-      "count": 2,
-      "from": [
-        "ARCANA",
-        "ANIMAL_HANDLING",
-        "INSIGHT",
-        "MEDICINE",
-        "NATURE",
-        "PERCEPTION",
-        "RELIGION",
-        "SURVIVAL"
-      ]
-    },
-    "proficiencies": "Лёгкие и средние доспехи и щиты не из металла; дубинка, кинжал, дротик, метательное копьё, булава, боевой посох, скимитар, серп, праща, копьё; набор травника.",
-    "spellAbility": "WIS",
-    "cantrips": 2,
-    "equipment": [
-      "Деревянный щит, скимитар, кожаный доспех, набор путешественника, друидический фокус",
-      "Любое простое оружие, любое простое рукопашное оружие, кожаный доспех, набор путешественника, друидический фокус"
-    ],
-    "srd": true,
-    "id": "druid",
-    "status": "allowed",
-    "source": "PH14"
-  },
-  {
     "key": "Fighter",
     "nameRu": "Воин",
     "hitDie": 10,
@@ -676,5 +643,38 @@
     "id": "shaman",
     "status": "closed",
     "source": "LL"
+  },
+  {
+    "key": "Druid",
+    "nameRu": "Друид",
+    "hitDie": 8,
+    "saves": [
+      "INT",
+      "WIS"
+    ],
+    "skillChoice": {
+      "count": 2,
+      "from": [
+        "ARCANA",
+        "ANIMAL_HANDLING",
+        "INSIGHT",
+        "MEDICINE",
+        "NATURE",
+        "PERCEPTION",
+        "RELIGION",
+        "SURVIVAL"
+      ]
+    },
+    "proficiencies": "Лёгкие и средние доспехи и щиты не из металла; дубинка, кинжал, дротик, метательное копьё, булава, боевой посох, скимитар, серп, праща, копьё; набор травника.",
+    "spellAbility": "WIS",
+    "cantrips": 2,
+    "equipment": [
+      "Деревянный щит, скимитар, кожаный доспех, набор путешественника, друидический фокус",
+      "Любое простое оружие, любое простое рукопашное оружие, кожаный доспех, набор путешественника, друидический фокус"
+    ],
+    "srd": true,
+    "id": "druid",
+    "status": "closed",
+    "source": "PH14"
   }
 ]

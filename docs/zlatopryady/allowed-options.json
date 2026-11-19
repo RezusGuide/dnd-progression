@@ -59,12 +59,6 @@
         "source": "VGM"
       },
       {
-        "id": "kenku",
-        "ru": "Кенку",
-        "en": "Kenku",
-        "source": "VGM"
-      },
-      {
         "id": "goblin",
         "ru": "Гоблин",
         "en": "Goblin",
@@ -454,6 +448,13 @@
         "en": "Trollkin",
         "source": "MHH",
         "note": "dream_form_only"
+      },
+      {
+        "id": "kenku",
+        "ru": "Кенку",
+        "en": "Kenku",
+        "source": "VGM",
+        "note": "dream_form_only"
       }
     ]
   },
@@ -475,12 +476,6 @@
         "id": "cleric",
         "ru": "Жрец",
         "en": "Cleric",
-        "source": "Player's Handbook"
-      },
-      {
-        "id": "druid",
-        "ru": "Друид",
-        "en": "Druid",
         "source": "Player's Handbook"
       },
       {
@@ -650,6 +645,13 @@
         "ru": "Шаман",
         "en": "Shaman",
         "source": "laserllama"
+      },
+      {
+        "id": "druid",
+        "ru": "Друид",
+        "en": "Druid",
+        "source": "Player's Handbook",
+        "note": "dream_form_only"
       }
     ]
   }

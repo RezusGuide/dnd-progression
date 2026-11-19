@@ -91,7 +91,7 @@ export default function Staff() {
                                     </td>
                                     <th scope="row"><Link to={`/characters/${r.id}`} onClick={(e) => e.stopPropagation()}>{r.name}</Link>{r.inspiration && <span className="gm-insp" title="Вдохновение"> ✦</span>}</th>
                                     <td>{r.player || '—'}</td>
-                                    <td>{className(r.characterClass)}, {raceName(r.race)}</td>
+                                    <td>{className(r.characterClass)}, {raceName(r.race)}{r.loreClosed && <span className="gm-lore-closed">Раса/класс закрыты лором</span>}</td>
                                     <td className="chest-num">{r.level} / {r.levelCap}</td>
                                     <td className="gm-nowrap"><span className={`gm-approval is-${r.approvalStatus.toLowerCase()}`}>{APPROVAL_LABEL[r.approvalStatus]}</span></td>
                                     <td>{r.campaignName || '—'}</td>

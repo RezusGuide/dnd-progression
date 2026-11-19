@@ -201,20 +201,6 @@
     "source": "VGM"
   },
   {
-    "key": "Kenku",
-    "nameRu": "Кенку",
-    "srd": false,
-    "bonuses": null,
-    "speed": 30,
-    "size": "Средний",
-    "languages": [],
-    "skills": [],
-    "traits": [],
-    "id": "kenku",
-    "status": "allowed",
-    "source": "VGM"
-  },
-  {
     "key": "Goblin",
     "nameRu": "Гоблин",
     "srd": false,
@@ -1060,6 +1046,20 @@
     "id": "trollkin",
     "status": "closed",
     "source": "MHH"
+  },
+  {
+    "key": "Kenku",
+    "nameRu": "Кенку",
+    "srd": false,
+    "bonuses": null,
+    "speed": 30,
+    "size": "Средний",
+    "languages": [],
+    "skills": [],
+    "traits": [],
+    "id": "kenku",
+    "status": "closed",
+    "source": "VGM"
   },
   {
     "key": "CUSTOM",
