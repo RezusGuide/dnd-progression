@@ -1,109 +1,68 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { useLang } from '../context/LangContext'
 import api from '../api/axios'
 import { Button, EmptyState, Loader, PageHeader } from '../components/ui'
+import CampaignForm from '../components/campaign/CampaignForm'
+import { campaignRules, rulesText } from '../lib/dnd-rules'
 
+// «Реестр кампаний». The GM opens campaigns and sets their character
+// creation rules; everyone sees the rules on the card.
 export default function Campaigns() {
-    const { user } = useAuth()
-    const { t } = useLang()
-    const navigate = useNavigate()
-    const [campaigns, setCampaigns] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [showForm, setShowForm] = useState(false)
-    const [form, setForm] = useState({ name: '', description: '' })
+    const { isGm } = useAuth()
+    const [campaigns, setCampaigns] = useState(null)
     const [error, setError] = useState('')
+    const [creating, setCreating] = useState(false)
+    const [editing, setEditing] = useState(null) // campaign id
 
-    useEffect(() => {
-        fetchCampaigns()
-    }, [])
+    const load = () => api.get('/api/campaigns')
+        .then((res) => setCampaigns(Array.isArray(res.data) ? res.data : []))
+        .catch(() => { setCampaigns([]); setError('Не удалось достать реестр. Повторите.') })
+    useEffect(() => { load() }, [])
 
-    const fetchCampaigns = async () => {
-        try {
-            const res = await api.get('/api/campaigns')
-            setCampaigns(Array.isArray(res.data) ? res.data : [])
-        } catch (err) {
-            console.error(err)
-            setCampaigns([])
-        } finally {
-            setLoading(false)
-        }
+    const create = async (body) => {
+        await api.post('/api/campaigns', body)
+        setCreating(false)
+        load()
     }
-
-    const handleCreate = async (e) => {
-        e.preventDefault()
-        setError('')
-        try {
-            await api.post('/api/campaigns', form)
-            setForm({ name: '', description: '' })
-            setShowForm(false)
-            fetchCampaigns()
-        } catch (err) {
-            setError(t('failedCampaign'))
-        }
+    const update = async (id, body) => {
+        await api.put(`/api/campaigns/${id}`, body)
+        setEditing(null)
+        load()
     }
 
     return (
         <div className="parchment-page">
-
-            <PageHeader
-                title="Реестр кампаний"
-                actions={user && <Button onClick={() => setShowForm(!showForm)}>Открыть кампанию</Button>}
-            />
+            <PageHeader title="Реестр кампаний"
+                actions={isGm && !creating && <Button onClick={() => setCreating(true)}>Открыть кампанию</Button>} />
 
             <div className="campaigns-list">
-
-                {showForm && (
-                    <div className="tome-panel" style={{ maxWidth: '600px', marginBottom: '2rem' }}>
-                        {error && <div className="tome-error">{error}</div>}
-                        <form onSubmit={handleCreate} className="tome-form">
-                            <div className="tome-field">
-                                <label>{t('campaignName')}</label>
-                                <input
-                                    type="text"
-                                    value={form.name}
-                                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                    required
-                                />
-                            </div>
-                            <div className="tome-field">
-                                <label>{t('campaignDesc')}</label>
-                                <textarea
-                                    value={form.description}
-                                    onChange={(e) => setForm({ ...form, description: e.target.value })}
-                                    rows={2}
-                                />
-                            </div>
-                            <div className="tome-btn-row">
-                                <button type="button" className="tome-btn-ghost" onClick={() => setShowForm(false)}>{t('cancel')}</button>
-                                <button type="submit" className="tome-btn">{t('createCampaign')}</button>
-                            </div>
-                        </form>
+                {creating && (
+                    <div className="tome-panel campaign-form-panel">
+                        <CampaignForm onSave={create} onCancel={() => setCreating(false)} />
                     </div>
                 )}
-
-                {loading ? (
-                    <Loader />
-                ) : campaigns.length === 0 ? (
-                    <EmptyState>{t('noCampaigns')}</EmptyState>
-                ) : (
-                    campaigns.map((c) => (
+                {error && <p className="ui-field-error" role="alert"><span aria-hidden="true">✕</span> {error}</p>}
+                {!campaigns ? <Loader /> : campaigns.length === 0 ? (
+                    <EmptyState>Кампаний пока нет.{isGm ? ' Откройте первую.' : ' ГМ откроет их здесь.'}</EmptyState>
+                ) : campaigns.map((c) => (
+                    editing === c.id ? (
+                        <div key={c.id} className="tome-panel campaign-form-panel">
+                            <CampaignForm campaign={c} onSave={(body) => update(c.id, body)} onCancel={() => setEditing(null)} />
+                        </div>
+                    ) : (
                         <div key={c.id} className="campaign-card">
                             <div className="campaign-card-left">
                                 <h2 className="campaign-name">{c.name}</h2>
                                 {c.description && <p className="campaign-desc">{c.description}</p>}
-                                {c.owner?.username && <span className="campaign-owner">{t('owner')}: {c.owner.username}</span>}
+                                <span className="campaign-owner">Правила кампании: {rulesText(campaignRules(c))}</span>
                             </div>
-                            <button
-                                className="tome-btn"
-                                onClick={() => navigate(`/campaigns/${c.id}`)}
-                            >
-                                {t('viewCampaign')}
-                            </button>
+                            <div className="campaign-card-actions">
+                                {isGm && <Button variant="secondary" onClick={() => setEditing(c.id)}>Правила</Button>}
+                                <Button to={`/campaigns/${c.id}`}>Открыть</Button>
+                            </div>
                         </div>
-                    ))
-                )}
+                    )
+                ))}
             </div>
         </div>
     )

@@ -4,6 +4,7 @@ import {
     levelForXp, longRest, nextLevelXp, passivePerception, proficiencyBonus, saveBonus,
     skillBonus, spellAttackBonus, spellSaveDC, spellSlotsFor, spellcastingAbility,
     hitDiceLeft, shortRest, startingHp, pointBuyCost, pointBuySpent, isStandardArray,
+    pointCost, pointsSpent, campaignRules, rulesText, cutByMaximum, DEFAULT_CAMPAIGN_RULES, SRD_RULES,
     roll4d6, withBonuses, averageHitDie, levelUpHp, isValidFlexibleBonuses, isPreparingCaster, preparedLimit,
     encounterDifficulty, encounterMultiplier,
 } from './dnd-rules'
@@ -331,5 +332,46 @@ describe('encounter difficulty (DMG 2014)', () => {
         expect(encounterDifficulty([1, 1, 1, 1], [{ cr: '3', count: 1 }]).difficulty).toBe('DEADLY')
         expect(encounterDifficulty([5, 5, 5, 5], [{ cr: '1/8', count: 1 }]).difficulty).toBe('TRIVIAL')
         expect(encounterDifficulty([3], []).difficulty).toBe('TRIVIAL')
+    })
+})
+
+describe('campaign creation rules', () => {
+    it('point cost follows the SRD table from the base', () => {
+        expect(pointCost(8)).toBe(0)
+        expect(pointCost(13)).toBe(5)
+        expect(pointCost(15)).toBe(9)
+        for (let s = 8; s <= 15; s++) expect(pointCost(s)).toBe(pointBuyCost(s))
+        // From base 10: 11-13 cost 1 each, 14 and 15 cost 2 each.
+        expect(pointCost(10, 10)).toBe(0)
+        expect(pointCost(15, 10)).toBe(7)
+        // Past 15: +2 per step.
+        expect(pointCost(16, 8, 17)).toBe(11)
+        expect(pointCost(17, 8, 17)).toBe(13)
+        expect(pointCost(9, 10)).toBeNull()
+        expect(pointCost(16)).toBeNull()
+    })
+
+    it('counts points against the campaign pool', () => {
+        const rules = campaignRules({ abilityBase: 8, abilityPointPool: 20, abilityMaxBought: 15, abilityMaxFinal: 15, abilityMethods: ['POINT_BUY'], racialBonuses: true })
+        expect(pointsSpent({ STR: 15, DEX: 14, CON: 13, INT: 8, WIS: 8, CHA: 8 }, rules)).toBe(21)
+        expect(pointsSpent({ STR: 15, DEX: 14, CON: 12, INT: 8, WIS: 8, CHA: 8 }, rules)).toBe(20)
+        expect(pointsSpent({ STR: 16, DEX: 8, CON: 8, INT: 8, WIS: 8, CHA: 8 }, rules)).toBeNull()
+    })
+
+    it('reads campaign rules with defaults and keeps an explicit "no limit"', () => {
+        expect(campaignRules({})).toEqual(DEFAULT_CAMPAIGN_RULES)
+        expect(campaignRules({ abilityMaxFinal: null }).maxFinal).toBeNull()
+        expect(campaignRules(null)).toBe(SRD_RULES)
+        expect(rulesText(DEFAULT_CAMPAIGN_RULES)).toBe('база 8, 20 очков, максимум 15')
+        expect(rulesText(SRD_RULES)).toBe('база 8, 27 очков, максимум без ограничения')
+    })
+
+    it('burns off the racial bonus above the campaign maximum', () => {
+        const base = { STR: 15, DEX: 14, CON: 12, INT: 8, WIS: 8, CHA: 8 }
+        const bonuses = { STR: 1, DEX: 1, CON: 1, INT: 1, WIS: 1, CHA: 1 }
+        expect(withBonuses(base, bonuses, 15)).toEqual({ STR: 15, DEX: 15, CON: 13, INT: 9, WIS: 9, CHA: 9 })
+        expect(withBonuses(base, bonuses).STR).toBe(16)
+        expect(cutByMaximum(base, bonuses, 15)).toEqual(['STR'])
+        expect(cutByMaximum(base, bonuses, null)).toEqual([])
     })
 })

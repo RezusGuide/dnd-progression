@@ -323,11 +323,69 @@ export function roll4d6(rng = Math.random) {
     return { dice, dropIndex, total }
 }
 
-// Base scores plus racial bonuses ({DEX: 2, ...}).
-export function withBonuses(base, bonuses) {
+// Base scores plus racial bonuses ({DEX: 2, ...}). With maxFinal, the part
+// above it burns off (campaign rules).
+export function withBonuses(base, bonuses, maxFinal = null) {
     const out = {}
-    for (const key of ABILITY_KEYS) out[key] = (base[key] ?? 0) + (bonuses?.[key] ?? 0)
+    for (const key of ABILITY_KEYS) {
+        const score = (base[key] ?? 0) + (bonuses?.[key] ?? 0)
+        out[key] = maxFinal == null ? score : Math.min(score, maxFinal)
+    }
     return out
+}
+
+// Abilities whose racial bonus was cut by maxFinal: [key, ...].
+export function cutByMaximum(base, bonuses, maxFinal) {
+    if (maxFinal == null) return []
+    return ABILITY_KEYS.filter((k) => bonuses?.[k] && base[k] != null && base[k] + bonuses[k] > maxFinal)
+}
+
+// ── Campaign creation rules (stage 13) ──
+
+export const ABILITY_METHODS = ['POINT_BUY', 'STANDARD_ARRAY', 'ROLL']
+
+// What a new campaign gets, and the book rules (the GM outside a campaign).
+export const DEFAULT_CAMPAIGN_RULES = { base: 8, pool: 20, maxBought: 15, maxFinal: 15, methods: ['POINT_BUY'], racialBonuses: true }
+export const SRD_RULES = { base: 8, pool: POINT_BUY_BUDGET, maxBought: 15, maxFinal: null, methods: ABILITY_METHODS, racialBonuses: true }
+
+// The rules of a campaign as the API returns it.
+export function campaignRules(campaign) {
+    if (!campaign) return SRD_RULES
+    const d = DEFAULT_CAMPAIGN_RULES
+    return {
+        base: campaign.abilityBase ?? d.base,
+        pool: campaign.abilityPointPool ?? d.pool,
+        maxBought: campaign.abilityMaxBought ?? d.maxBought,
+        maxFinal: campaign.abilityMaxFinal === undefined ? d.maxFinal : campaign.abilityMaxFinal,
+        methods: campaign.abilityMethods?.length ? campaign.abilityMethods : d.methods,
+        racialBonuses: campaign.racialBonuses ?? d.racialBonuses,
+    }
+}
+
+// «база 8, 20 очков, максимум 15»
+export function rulesText(rules) {
+    return `база ${rules.base}, ${rules.pool} очков, максимум ${rules.maxFinal ?? 'без ограничения'}`
+}
+
+// Point-buy cost from `base` to `score`: each step up to 13 costs 1, each
+// step to 14 and above costs 2 (the SRD table, continued past 15). null
+// when the score is below the base or above maxBought.
+export function pointCost(score, base = 8, maxBought = 15) {
+    if (score == null || score < base || score > maxBought) return null
+    let cost = 0
+    for (let v = base + 1; v <= score; v++) cost += v <= 13 ? 1 : 2
+    return cost
+}
+
+// Points spent under campaign rules, or null if a score is out of range.
+export function pointsSpent(scores, rules = SRD_RULES) {
+    let total = 0
+    for (const key of ABILITY_KEYS) {
+        const cost = pointCost(scores[key], rules.base, rules.maxBought)
+        if (cost === null) return null
+        total += cost
+    }
+    return total
 }
 
 // ── Money ──

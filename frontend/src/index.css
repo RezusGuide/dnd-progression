@@ -513,6 +513,18 @@ body {
   padding: 2rem;
 }
 
+.campaign-card-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.campaign-form-panel { max-width: none; }
+.campaign-form { display: flex; flex-direction: column; gap: 1rem; }
+.campaign-rules { margin-top: 0.5rem; }
+.campaign-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+.campaign-methods { border: 0; padding: 0; margin: 0 0 0.75rem; display: flex; flex-direction: column; gap: 0.35rem; }
+
 @media (max-width: 600px) {
   .campaign-card {
     flex-direction: column;

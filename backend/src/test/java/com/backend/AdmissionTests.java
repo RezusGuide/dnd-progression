@@ -7,6 +7,7 @@ import com.backend.entity.ApprovalStatus;
 import com.backend.entity.Character;
 import com.backend.entity.User;
 import com.backend.exception.ApiException;
+import com.backend.repository.CampaignRepository;
 import com.backend.repository.AdmissionRequestRepository;
 import com.backend.repository.CharacterRepository;
 import com.backend.service.AdmissionService;
@@ -29,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AdmissionTests {
 
     @Autowired private RoleService roleService;
+    @Autowired private CampaignRepository campaignRepository;
     @Autowired private CharacterCreationService creationService;
     @Autowired private CharacterService characterService;
     @Autowired private AdmissionService admissionService;
@@ -54,6 +56,7 @@ class AdmissionTests {
         r.setCantrips(List.of("fire-bolt", "ray-of-frost", "mage-hand"));
         r.setRuneTier("COMMON");
         r.setStartLevel(1);
+        r.setCampaignId(TestCampaigns.srd(campaignRepository, newPlayer()).getId());
         return r;
     }
 

@@ -21,15 +21,18 @@ public class CampaignController {
 
     @PostMapping
     public ResponseEntity<Campaign> createCampaign(
-            @RequestBody Map<String, String> body,
+            @RequestBody Map<String, Object> body,
             @AuthenticationPrincipal User user) {
-        return ResponseEntity.status(201).body(
-                campaignService.createCampaign(
-                        body.get("name"),
-                        body.get("description"),
-                        user.getId()
-                )
-        );
+        return ResponseEntity.status(201).body(campaignService.createCampaign(body, user.getId()));
+    }
+
+    // Name, description and the character creation rules. GM only.
+    @PutMapping("/{id}")
+    public ResponseEntity<Campaign> updateCampaign(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> body,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(campaignService.updateCampaign(id, body, user.getId()));
     }
 
     @GetMapping

@@ -5,12 +5,12 @@ import SourceCode from '../../components/SourceCode'
 import { ABILITIES, ALIGNMENTS, SKILLS } from '../../constants/dnd-ru'
 import { spellDescription, spellName } from '../../constants/spellText'
 import {
-    ABILITY_KEYS, POINT_BUY_BUDGET, STANDARD_ARRAY, abilityMod, formatMod, isValidFlexibleBonuses, pointBuyCost,
-    pointBuySpent, roll4d6,
+    ABILITY_KEYS, STANDARD_ARRAY, abilityMod, campaignRules, cutByMaximum, formatMod, isValidFlexibleBonuses, pointCost,
+    pointsSpent, roll4d6, rulesText,
 } from '../../lib/dnd-rules'
 import { resizeImageFile } from '../../lib/image'
 import {
-    CUSTOM, MANUAL_SKILL_LIMIT, baseScores, cantripLimit, customBackgroundRow, customRaceRow, finalScores, isLocked, isManualClass,
+    CUSTOM, MANUAL_SKILL_LIMIT, aboveMaximum, allowedMethods, baseScores, campaignPatch, cantripLimit, customBackgroundRow, customRaceRow, finalScores, isLocked, isManualClass,
     isPickable, isSrdRace, lockedSkills, raceBonuses, selectedClass, selectedRace, usesFlexible,
 } from './wizardModel'
 
@@ -86,6 +86,47 @@ function toggle(list, value, limit) {
     return [...list, value]
 }
 
+// What a campaign's rules allow, in a line: methods and racial bonuses.
+const METHOD_NAMES = { POINT_BUY: 'покупка очков', STANDARD_ARRAY: 'стандартный набор', ROLL: 'броски 4к6' }
+function rulesDetails(rules) {
+    return [rules.methods.map((m) => METHOD_NAMES[m]).join(', '), rules.racialBonuses ? 'с бонусами расы' : 'без бонусов расы'].join('; ')
+}
+
+// ── 0. Campaign ──
+export function CampaignStep({ draft, set, data }) {
+    const pick = (campaign) => {
+        const id = campaign?.id ?? null
+        if (id !== draft.campaignId) set(campaignPatch(campaign))
+    }
+    return (
+        <>
+            <p className="wiz-help">
+                Выберите кампанию, в которой будет служить сотрудник. Правила создания (база, очки, максимум) берутся из неё.
+            </p>
+            {data.campaigns.length === 0 && !data.gm && (
+                <p className="wiz-help" role="status">Кампаний пока нет. Попросите ГМа открыть кампанию.</p>
+            )}
+            <div className="wiz-grid">
+                {data.campaigns.map((c) => {
+                    const rules = campaignRules(c)
+                    return (
+                        <ChoiceCard key={c.id} title={c.name} selected={draft.campaignId === c.id} onSelect={() => pick(c)}>
+                            <span className="wiz-card-meta">Правила: {rulesText(rules)}</span>
+                            <span className="wiz-card-meta">{rulesDetails(rules)}</span>
+                            {c.description && <span className="wiz-card-meta">{c.description}</span>}
+                        </ChoiceCard>
+                    )
+                })}
+                {data.gm && (
+                    <ChoiceCard title="Вне кампании" selected={draft.campaignId == null} onSelect={() => pick(null)}>
+                        <span className="wiz-card-meta">Только для ГМа: правила книги (27 очков, без ограничения после бонусов).</span>
+                    </ChoiceCard>
+                )}
+            </div>
+        </>
+    )
+}
+
 // ── 1. Race ──
 export function RaceStep({ draft, set, data }) {
     const [query, setQuery, match] = useSearch()
@@ -98,7 +139,8 @@ export function RaceStep({ draft, set, data }) {
     const open = listed.filter((r) => isPickable(r) && match(r))
     const locked = listed.filter((r) => isLocked(r) && match(r))
     const customShown = match({ key: 'custom', nameRu: 'Другое' }) && (isPickable(customRow) || isLocked(customRow))
-    const flexible = usesFlexible(draft, race)
+    const racial = data.rules.racialBonuses
+    const flexible = racial && usesFlexible(draft, race)
     const pick = (key) => set({ raceKey: key, raceBonusChoice: [], raceSkills: [], flexible: false })
     return (
         <>
@@ -124,8 +166,9 @@ export function RaceStep({ draft, set, data }) {
                 ) : <LockedCard title="Другое" />)}
             </div>
             {open.length + locked.length === 0 && !customShown && <p className="wiz-help">Ничего не нашлось.</p>}
+            {!racial && <p className="wiz-help" role="status">В этой кампании бонусов расы к характеристикам нет.</p>}
 
-            {race && isSrdRace(race) && (
+            {racial && race && isSrdRace(race) && (
                 <label className="wiz-skill wiz-flex-toggle">
                     <input type="checkbox" checked={draft.flexible}
                         onChange={(e) => set({ flexible: e.target.checked, raceBonusChoice: [] })} />
@@ -133,7 +176,7 @@ export function RaceStep({ draft, set, data }) {
                 </label>
             )}
 
-            {race?.bonusChoice && !flexible && (
+            {racial && race?.bonusChoice && !flexible && (
                 <Dossier className="wiz-sub">
                     <p className="sheet-label">+1 к двум характеристикам на выбор (кроме Харизмы): {draft.raceBonusChoice.length}/2</p>
                     <div className="wiz-chips">
@@ -154,7 +197,7 @@ export function RaceStep({ draft, set, data }) {
 
             {race && !isSrdRace(race) && (
                 <Dossier className="wiz-sub">
-                    <FlexibleBonuses draft={draft} set={set} />
+                    {racial && <FlexibleBonuses draft={draft} set={set} />}
                     <div className="wiz-race-fields">
                         <Field label="Скорость, фт" type="number" min={5} max={60} step={5} value={draft.raceSpeed}
                             onChange={(e) => set({ raceSpeed: Number(e.target.value) || 30 })} />
@@ -172,8 +215,8 @@ export function RaceStep({ draft, set, data }) {
             {custom && isPickable(customRow) && (
                 <Dossier className="wiz-sub">
                     <Field label="Название расы" value={draft.customRaceName} onChange={(e) => set({ customRaceName: e.target.value })} />
-                    <p className="sheet-label" style={{ marginTop: '0.75rem' }}>Бонусы (обычно +2 и +1, в сумме не больше +3): {customTotal}/3</p>
-                    <div className="wiz-bonus-grid">
+                    {racial && <p className="sheet-label" style={{ marginTop: '0.75rem' }}>Бонусы (обычно +2 и +1, в сумме не больше +3): {customTotal}/3</p>}
+                    {racial && <div className="wiz-bonus-grid">
                         {ABILITY_KEYS.map((k) => (
                             <label key={k} className="wiz-bonus">
                                 <span>{ABILITIES[k].short}</span>
@@ -183,7 +226,7 @@ export function RaceStep({ draft, set, data }) {
                                 </select>
                             </label>
                         ))}
-                    </div>
+                    </div>}
                 </Dossier>
             )}
         </>
@@ -304,16 +347,23 @@ export function BackgroundStep({ draft, set, data }) {
 const METHODS = [['STANDARD', 'Стандартный набор'], ['POINT_BUY', 'Покупка очков'], ['ROLL', 'Броски']]
 
 export function AbilitiesStep({ draft, set, data }) {
-    const bonuses = raceBonuses(draft, data.races)
-    const finals = finalScores(draft, data.races)
+    const rules = data.rules
+    const bonuses = raceBonuses(draft, data.races, rules)
+    const finals = finalScores(draft, data.races, rules)
+    const base = baseScores(draft)
+    const cut = cutByMaximum(base, bonuses, rules.maxFinal)
+    const over = aboveMaximum(draft, rules)
     const used = Object.values(draft.standard).filter((v) => v != null)
-    const spent = pointBuySpent(draft.pointBuy)
+    const spent = pointsSpent(draft.pointBuy, rules)
+    const cost = (v) => pointCost(v, rules.base, rules.maxBought)
     const anyRolled = ABILITY_KEYS.some((k) => draft.rolls[k])
+    const methods = METHODS.filter(([key]) => allowedMethods(rules).includes(key))
 
     return (
         <>
+            <p className="wiz-help wiz-rules-line">Правила {draft.campaignId == null ? 'книги' : 'кампании'}: {rulesText(rules)}.</p>
             <div className="sheet-tabs wiz-method-tabs" role="tablist" aria-label="Способ распределения">
-                {METHODS.map(([key, label]) => (
+                {methods.map(([key, label]) => (
                     <button key={key} type="button" role="tab" aria-selected={draft.abilityMethod === key}
                         className={`sheet-tab ${draft.abilityMethod === key ? 'is-active' : ''}`}
                         onClick={() => set({ abilityMethod: key })}>{label}</button>
@@ -324,7 +374,7 @@ export function AbilitiesStep({ draft, set, data }) {
                 <p className="wiz-help">Раздайте 15, 14, 13, 12, 10 и 8 — каждое значение один раз.</p>
             )}
             {draft.abilityMethod === 'POINT_BUY' && (
-                <p className="wiz-help" role="status">Осталось очков: <strong>{spent === null ? '—' : POINT_BUY_BUDGET - spent}</strong> из {POINT_BUY_BUDGET}. Значения от 8 до 15.</p>
+                <p className="wiz-help" role="status">Осталось очков: <strong>{spent === null ? '—' : rules.pool - spent}</strong> из {rules.pool}. Значения от {rules.base} до {rules.maxBought}.</p>
             )}
             {draft.abilityMethod === 'ROLL' && (
                 <p className="wiz-help">Для каждой характеристики бросьте 4к6, меньший кубик отбрасывается. Перебросить можно только всё сразу.</p>
@@ -332,7 +382,7 @@ export function AbilitiesStep({ draft, set, data }) {
 
             <div className="wiz-abilities">
                 {ABILITY_KEYS.map((k) => {
-                    const final = finals?.[k] ?? baseScores(draft)[k]
+                    const final = finals?.[k] ?? base[k]
                     return (
                         <div key={k} className="wiz-ability">
                             <span className="ability-short">{ABILITIES[k].full}</span>
@@ -348,12 +398,12 @@ export function AbilitiesStep({ draft, set, data }) {
                             {draft.abilityMethod === 'POINT_BUY' && (
                                 <span className="coin-controls">
                                     <button type="button" className="combat-step" aria-label={`${ABILITIES[k].full}: минус 1`}
-                                        disabled={draft.pointBuy[k] <= 8}
+                                        disabled={draft.pointBuy[k] <= rules.base}
                                         onClick={() => set({ pointBuy: { ...draft.pointBuy, [k]: draft.pointBuy[k] - 1 } })}>−</button>
                                     <span className="combat-big">{draft.pointBuy[k]}</span>
                                     <button type="button" className="combat-step" aria-label={`${ABILITIES[k].full}: плюс 1`}
-                                        disabled={draft.pointBuy[k] >= 15 || spent === null
-                                            || spent - pointBuyCost(draft.pointBuy[k]) + pointBuyCost(draft.pointBuy[k] + 1) > POINT_BUY_BUDGET}
+                                        disabled={draft.pointBuy[k] >= rules.maxBought || spent === null
+                                            || spent - cost(draft.pointBuy[k]) + cost(draft.pointBuy[k] + 1) > rules.pool}
                                         onClick={() => set({ pointBuy: { ...draft.pointBuy, [k]: draft.pointBuy[k] + 1 } })}>+</button>
                                 </span>
                             )}
@@ -373,6 +423,8 @@ export function AbilitiesStep({ draft, set, data }) {
                                 {bonuses[k] ? <span className="wiz-bonus-tag">раса {formatMod(bonuses[k])}</span> : null}
                                 {final != null && <>итог <strong>{final}</strong> ({formatMod(abilityMod(final))})</>}
                             </span>
+                            {cut.includes(k) && <span className="wiz-cut" role="status">Бонус расы срезан: максимум кампании {rules.maxFinal}</span>}
+                            {over.includes(k) && <span className="ui-field-error">Выше максимума кампании ({rules.maxFinal}). Перебросьте все.</span>}
                         </div>
                     )
                 })}

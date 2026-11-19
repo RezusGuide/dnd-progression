@@ -1,5 +1,5 @@
 import {
-    ABILITY_KEYS, POINT_BUY_BUDGET, isStandardArray, isValidFlexibleBonuses, pointBuySpent, withBonuses,
+    ABILITY_KEYS, SRD_RULES, campaignRules, isStandardArray, isValidFlexibleBonuses, pointsSpent, withBonuses,
 } from '../../lib/dnd-rules'
 
 // Draft state of the "Заведение личного дела" wizard, plus the pure
@@ -13,6 +13,9 @@ const blankScores = (value) => Object.fromEntries(ABILITY_KEYS.map((k) => [k, va
 export function emptyDraft() {
     return {
         step: 0,
+        // Step 0: the campaign whose creation rules apply (null: the GM
+        // outside any campaign, book rules).
+        campaignId: null,
         raceKey: '',
         customRaceName: '',
         customRaceBonuses: blankScores(0),
@@ -36,7 +39,7 @@ export function emptyDraft() {
         customBackgroundName: '',
         customBackgroundSkills: [],
         customBackgroundProficiencies: '',
-        abilityMethod: 'STANDARD',
+        abilityMethod: 'POINT_BUY',
         standard: blankScores(null),
         pointBuy: blankScores(8),
         rolls: blankScores(null),
@@ -80,6 +83,39 @@ export function clearDraft() {
 
 export const CUSTOM = 'CUSTOM'
 
+// ── Campaign rules ──
+
+export function selectedCampaign(draft, campaigns) {
+    return campaigns?.find((c) => c.id === draft.campaignId) || null
+}
+
+// Creation rules for the draft: its campaign's, or the book's.
+export function rulesFor(draft, campaigns) {
+    const campaign = selectedCampaign(draft, campaigns)
+    return campaign ? campaignRules(campaign) : SRD_RULES
+}
+
+// Wizard method keys and the campaign's names for them.
+export const METHOD_RULE = { STANDARD: 'STANDARD_ARRAY', POINT_BUY: 'POINT_BUY', ROLL: 'ROLL' }
+export const methodAllowed = (method, rules) => rules.methods.includes(METHOD_RULE[method])
+export const allowedMethods = (rules) => Object.keys(METHOD_RULE).filter((m) => methodAllowed(m, rules))
+
+// Picking a campaign starts the abilities over under its rules.
+export function campaignPatch(campaign) {
+    const rules = campaignRules(campaign)
+    return {
+        campaignId: campaign?.id ?? null,
+        abilityMethod: allowedMethods(rules).includes('POINT_BUY') ? 'POINT_BUY' : allowedMethods(rules)[0],
+        pointBuy: blankScores(rules.base),
+        standard: blankScores(null),
+        rolls: blankScores(null),
+    }
+}
+
+export function campaignReady(draft, campaigns, gm = false) {
+    return draft.campaignId == null ? gm : !!selectedCampaign(draft, campaigns)
+}
+
 // "Другое" is a data row too (key CUSTOM), but it is not a race to read
 // mechanics from: selectedRace() never returns it.
 export function selectedRace(draft, races) {
@@ -122,7 +158,9 @@ export function classHitDie(draft, cls) {
 }
 
 // Racial bonuses as {STR: 2, ...}, including the half-elf's two picks.
-export function raceBonuses(draft, races) {
+// None when the campaign turns them off.
+export function raceBonuses(draft, races, rules = SRD_RULES) {
+    if (!rules.racialBonuses) return {}
     if (draft.raceKey === CUSTOM) return { ...draft.customRaceBonuses }
     const race = selectedRace(draft, races)
     if (!race) return {}
@@ -146,19 +184,29 @@ export function baseScores(draft) {
     return { ...draft.standard }
 }
 
-export function finalScores(draft, races) {
+// Final scores: base + racial bonuses, the part above the campaign
+// maximum burns off.
+export function finalScores(draft, races, rules = SRD_RULES) {
     const base = baseScores(draft)
     if (ABILITY_KEYS.some((k) => base[k] == null)) return null
-    return withBonuses(base, raceBonuses(draft, races))
+    return withBonuses(base, raceBonuses(draft, races, rules), rules.maxFinal)
 }
 
-export function abilitiesValid(draft) {
+// A base score above the campaign maximum (only rolls can give one).
+export function aboveMaximum(draft, rules = SRD_RULES) {
     const base = baseScores(draft)
+    return rules.maxFinal == null ? [] : ABILITY_KEYS.filter((k) => base[k] != null && base[k] > rules.maxFinal)
+}
+
+export function abilitiesValid(draft, rules = SRD_RULES) {
+    const base = baseScores(draft)
+    if (!methodAllowed(draft.abilityMethod, rules)) return false
     if (ABILITY_KEYS.some((k) => base[k] == null)) return false
+    if (aboveMaximum(draft, rules).length > 0) return false
     if (draft.abilityMethod === 'STANDARD') return isStandardArray(base)
     if (draft.abilityMethod === 'POINT_BUY') {
-        const spent = pointBuySpent(base)
-        return spent !== null && spent <= POINT_BUY_BUDGET
+        const spent = pointsSpent(base, rules)
+        return spent !== null && spent <= rules.pool
     }
     return true
 }
@@ -172,9 +220,10 @@ export function lockedSkills(draft, races, backgrounds) {
     return out
 }
 
-export function raceReady(draft, races) {
+export function raceReady(draft, races, rules = SRD_RULES) {
     const race = selectedRace(draft, races)
     if (!race || !isPickable(race)) return false
+    if (!rules.racialBonuses) return true
     if (usesFlexible(draft, race)) return isValidFlexibleBonuses(draft.flexibleBonuses)
     return !race.bonusChoice || draft.raceBonusChoice.length === race.bonusChoice.count
 }
@@ -198,12 +247,14 @@ export function cantripLimit(draft, classes) {
 }
 
 // The JSON body for POST /api/characters.
-export function toPayload(draft, races, classes) {
+export function toPayload(draft, races, classes, rules = SRD_RULES) {
     const race = selectedRace(draft, races)
     const manual = isManualClass(selectedClass(draft, classes))
     const typedRace = draft.raceKey !== CUSTOM && race && !isSrdRace(race)
+    const racial = rules.racialBonuses
     return {
-        flexibleBonuses: draft.raceKey !== CUSTOM && usesFlexible(draft, race) ? raceBonuses(draft, races) : {},
+        campaignId: draft.campaignId,
+        flexibleBonuses: racial && draft.raceKey !== CUSTOM && usesFlexible(draft, race) ? raceBonuses(draft, races, rules) : {},
         raceSpeed: typedRace ? draft.raceSpeed : null,
         raceSize: typedRace ? draft.raceSize : null,
         raceTraits: typedRace ? draft.raceTraits : null,
@@ -213,8 +264,8 @@ export function toPayload(draft, races, classes) {
         customProficiencies: manual ? draft.customProficiencies : null,
         raceKey: draft.raceKey,
         customRaceName: draft.customRaceName,
-        customRaceBonuses: draft.customRaceBonuses,
-        raceBonusChoice: draft.raceBonusChoice,
+        customRaceBonuses: racial ? draft.customRaceBonuses : {},
+        raceBonusChoice: racial ? draft.raceBonusChoice : [],
         raceSkills: draft.raceSkills,
         classKey: draft.classKey,
         backgroundKey: draft.backgroundKey,

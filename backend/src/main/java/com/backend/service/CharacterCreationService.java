@@ -4,6 +4,7 @@ import com.backend.dto.CharacterCreateRequest;
 import com.backend.entity.AdmissionRequest;
 import com.backend.entity.AdmissionType;
 import com.backend.entity.ApprovalStatus;
+import com.backend.entity.Campaign;
 import com.backend.entity.Character;
 import com.backend.entity.KnownSpell;
 import com.backend.entity.RuneTier;
@@ -11,6 +12,7 @@ import com.backend.entity.User;
 import com.backend.exception.ApiException;
 import com.backend.model.Spell;
 import com.backend.repository.AdmissionRequestRepository;
+import com.backend.repository.CampaignRepository;
 import com.backend.repository.CharacterRepository;
 import com.backend.repository.KnownSpellRepository;
 import com.backend.repository.UserRepository;
@@ -55,6 +57,7 @@ public class CharacterCreationService {
     private final KnownSpellRepository knownSpellRepository;
     private final AdmissionRequestRepository requestRepository;
     private final OptionsService options;
+    private final CampaignRepository campaignRepository;
 
     @Transactional
     public Character create(CharacterCreateRequest req, Long userId) {
@@ -64,6 +67,19 @@ public class CharacterCreationService {
         boolean gm = AdmissionService.isGm(user);
         String name = req.getName() == null ? "" : req.getName().strip();
         if (name.isEmpty()) throw ApiException.badRequest("Укажите имя.");
+
+        // ── Campaign: its rules apply to every step below ──
+        // Players always create inside a campaign; the GM may create outside
+        // one, with the book rules.
+        Campaign campaign = null;
+        if (req.getCampaignId() != null) {
+            campaign = campaignRepository.findById(req.getCampaignId())
+                    .orElseThrow(() -> ApiException.badRequest("Кампания не найдена."));
+        } else if (!gm) {
+            throw ApiException.badRequest("Выберите кампанию.");
+        }
+        CharacterRules.AbilityRules rules = campaign == null
+                ? CharacterRules.AbilityRules.SRD : CharacterRules.AbilityRules.of(campaign);
 
         JsonNode cls = data.find("classes", req.getClassKey())
                 .orElseThrow(() -> ApiException.badRequest("Выберите класс."));
@@ -87,7 +103,8 @@ public class CharacterCreationService {
             raceName = blankToNull(req.getCustomRaceName());
             if (raceName == null) throw ApiException.badRequest("Укажите название расы.");
             int total = 0;
-            for (Map.Entry<String, Integer> e : req.getCustomRaceBonuses().entrySet()) {
+            Map<String, Integer> typed = rules.racialBonuses() ? req.getCustomRaceBonuses() : Map.of();
+            for (Map.Entry<String, Integer> e : typed.entrySet()) {
                 int v = e.getValue() == null ? 0 : e.getValue();
                 if (!CharacterRules.ABILITIES.contains(e.getKey()) || v < 0 || v > 2) {
                     throw ApiException.badRequest("Бонус расы может быть от 0 до +2 к характеристике.");
@@ -105,13 +122,16 @@ public class CharacterCreationService {
             raceName = race.get("key").asText();
             boolean srd = race.path("srd").asBoolean(true);
             boolean flexible = !srd || !req.getFlexibleBonuses().isEmpty();
-            if (flexible) {
+            if (!rules.racialBonuses()) {
+                // The campaign turns racial bonuses off: nothing to choose.
+                flexible = false;
+            } else if (flexible) {
                 // Flexible origin replaces the fixed bonuses (and the half-elf choice).
                 bonuses.putAll(flexibleBonuses(req.getFlexibleBonuses()));
             } else {
                 race.get("bonuses").fields().forEachRemaining(e -> bonuses.merge(e.getKey(), e.getValue().asInt(), Integer::sum));
             }
-            JsonNode choice = flexible ? null : race.get("bonusChoice");
+            JsonNode choice = flexible || !rules.racialBonuses() ? null : race.get("bonusChoice");
             if (choice != null) {
                 List<String> picked = req.getRaceBonusChoice();
                 Set<String> excluded = asSet(choice.get("exclude"));
@@ -179,26 +199,32 @@ public class CharacterCreationService {
             if (base.get(a) == null) throw ApiException.badRequest("Заполните все характеристики.");
         }
         String method = req.getAbilityMethod() == null ? "" : req.getAbilityMethod();
+        if ("STANDARD".equals(method)) method = CharacterRules.METHOD_STANDARD;
+        if (CharacterRules.METHODS.contains(method) && !rules.methods().contains(method)) {
+            throw ApiException.badRequest("Этот способ распределения характеристик кампания не разрешает.");
+        }
         switch (method) {
-            case "STANDARD" -> {
+            case CharacterRules.METHOD_STANDARD -> {
                 List<Integer> values = new ArrayList<>(CharacterRules.ABILITIES.stream().map(base::get).toList());
                 values.sort((x, y) -> y - x);
                 if (!values.equals(CharacterRules.STANDARD_ARRAY)) {
                     throw ApiException.badRequest("Стандартный набор: каждое из 15, 14, 13, 12, 10, 8 — ровно один раз.");
                 }
             }
-            case "POINT_BUY" -> {
+            case CharacterRules.METHOD_POINT_BUY -> {
                 int spent = 0;
                 for (String a : CharacterRules.ABILITIES) {
-                    int cost = CharacterRules.pointBuyCost(base.get(a));
-                    if (cost < 0) throw ApiException.badRequest("Покупка очков: значения от 8 до 15.");
+                    int cost = rules.cost(base.get(a));
+                    if (cost < 0) {
+                        throw ApiException.badRequest("Покупка очков: значения от " + rules.base() + " до " + rules.maxBought() + ".");
+                    }
                     spent += cost;
                 }
-                if (spent > CharacterRules.POINT_BUY_BUDGET) {
-                    throw ApiException.badRequest("Покупка очков: потрачено " + spent + " из 27.");
+                if (spent > rules.pool()) {
+                    throw ApiException.badRequest("Покупка очков: потрачено " + spent + " из " + rules.pool() + ".");
                 }
             }
-            case "ROLL" -> {
+            case CharacterRules.METHOD_ROLL -> {
                 for (String a : CharacterRules.ABILITIES) {
                     int v = base.get(a);
                     if (v < 3 || v > 18) throw ApiException.badRequest("Броски 4к6 дают от 3 до 18.");
@@ -206,9 +232,14 @@ public class CharacterCreationService {
             }
             default -> throw ApiException.badRequest("Выберите способ распределения характеристик.");
         }
+        // A base score above the campaign maximum is refused; the part of a
+        // racial bonus above it burns off (the wizard shows the same).
         Map<String, Integer> scores = new HashMap<>();
         for (String a : CharacterRules.ABILITIES) {
-            scores.put(a, base.get(a) + bonuses.getOrDefault(a, 0));
+            if (rules.maxFinal() != null && base.get(a) > rules.maxFinal()) {
+                throw ApiException.badRequest("Характеристика выше максимума кампании: " + rules.maxFinal() + ".");
+            }
+            scores.put(a, rules.cap(base.get(a) + bonuses.getOrDefault(a, 0)));
         }
 
         // ── Class mechanics: from the data, or typed in by the player ──
@@ -304,6 +335,7 @@ public class CharacterCreationService {
         int hpMax = CharacterRules.startingHp(hitDie, CharacterRules.abilityMod(scores.get("CON")), level);
 
         Character character = Character.builder()
+                .campaign(campaign)
                 .user(user)
                 .name(name)
                 .characterClass(cls.get("key").asText())
