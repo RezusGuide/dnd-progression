@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -38,6 +39,8 @@ public class OptionsService {
     public static final String CLASS = "CLASS";
     // Only "Своя" (key CUSTOM) carries a status among backgrounds.
     public static final String BACKGROUND = "BACKGROUND";
+    // Subraces (the tiefling's heritages): key "Tiefling:LEVISTUS".
+    public static final String SUBRACE = "SUBRACE";
 
     public static final String ALLOWED = "allowed";
     public static final String UNLOCKABLE = "unlockable";
@@ -73,6 +76,7 @@ public class OptionsService {
         if (k.startsWith("RACE")) return RACE;
         if (k.startsWith("CLASS")) return CLASS;
         if (k.startsWith("BACKGROUND")) return BACKGROUND;
+        if (k.startsWith("SUBRACE")) return SUBRACE;
         throw ApiException.badRequest("Неизвестный раздел справочника.");
     }
 
@@ -90,6 +94,25 @@ public class OptionsService {
                 flagRepository.save(UnlockFlag.builder().key(key).unlocked(false).build());
             }
         }
+    }
+
+    // ── Subraces ──
+
+    /** The subrace entry for "Tiefling:LEVISTUS", from the race's "subraces". */
+    public Optional<JsonNode> findSubrace(String key) {
+        if (key == null || !key.contains(":")) return Optional.empty();
+        String raceKey = key.substring(0, key.indexOf(':'));
+        String subKey = key.substring(key.indexOf(':') + 1);
+        return data.find("races", raceKey)
+                .filter(r -> r.has("subraces"))
+                .flatMap(r -> {
+                    for (JsonNode s : r.get("subraces")) if (s.get("key").asText().equalsIgnoreCase(subKey)) return Optional.of(s);
+                    return Optional.empty();
+                });
+    }
+
+    private static String subraceStatus(String key, JsonNode sub, Map<String, String> overrides) {
+        return overrides.getOrDefault(key, sub.path("status").asText(ALLOWED));
     }
 
     // ── Effective status ──
@@ -125,6 +148,10 @@ public class OptionsService {
      */
     @Transactional(readOnly = true)
     public boolean isAllowed(String kind, String key, boolean gm) {
+        if (SUBRACE.equals(kind)) {
+            JsonNode sub = findSubrace(key).orElse(null);
+            return sub != null && ALLOWED.equals(subraceStatus(key, sub, overrides(SUBRACE)));
+        }
         JsonNode entry = data.find(fileFor(kind), key).orElse(null);
         if (entry == null) return false;
         String status = effective(entry, baseStatus(entry, overrides(kind)), openFlags());
@@ -160,6 +187,19 @@ public class OptionsService {
             ObjectNode copy = entry.deepCopy();
             copy.put("status", status);
             if (!gm) copy.remove("unlock");
+            if (copy.has("subraces")) {
+                Map<String, String> subOverrides = overrides(SUBRACE);
+                ArrayNode subs = objectMapper.createArrayNode();
+                for (JsonNode sub : entry.get("subraces")) {
+                    String subKey = entry.get("key").asText() + ":" + sub.get("key").asText();
+                    String subStatus = subraceStatus(subKey, sub, subOverrides);
+                    if (!gm && !ALLOWED.equals(subStatus)) continue;
+                    ObjectNode subCopy = sub.deepCopy();
+                    subCopy.put("status", subStatus);
+                    subs.add(subCopy);
+                }
+                copy.set("subraces", subs);
+            }
             out.add(copy);
         }
         try {
@@ -199,6 +239,28 @@ public class OptionsService {
             }
             out.put(fileFor(kind), rows);
         }
+        Map<String, String> subOverrides = overrides(SUBRACE);
+        List<Map<String, Object>> subRows = new ArrayList<>();
+        for (JsonNode race : data.list("races")) {
+            if (!race.has("subraces")) continue;
+            for (JsonNode sub : race.get("subraces")) {
+                String key = race.get("key").asText() + ":" + sub.get("key").asText();
+                String status = subraceStatus(key, sub, subOverrides);
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("key", key);
+                row.put("nameRu", race.path("nameRu").asText() + ": " + sub.path("nameRu").asText());
+                row.put("source", sub.path("source").asText(null));
+                row.put("srd", false);
+                row.put("defaultStatus", sub.path("status").asText(ALLOWED));
+                row.put("status", status);
+                row.put("overridden", subOverrides.containsKey(key));
+                row.put("effectiveStatus", status);
+                row.put("unlock", null);
+                row.put("verify", sub.path("verify").asBoolean(false));
+                subRows.add(row);
+            }
+        }
+        out.put("subraces", subRows);
         List<Map<String, Object>> flags = new ArrayList<>();
         for (UnlockFlag f : flagRepository.findAll()) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -216,7 +278,7 @@ public class OptionsService {
     @Transactional
     public Map<String, Object> setStatus(String rawKind, String key, String status) {
         String kind = kindOf(rawKind);
-        JsonNode entry = data.find(fileFor(kind), key)
+        JsonNode entry = (SUBRACE.equals(kind) ? findSubrace(key) : data.find(fileFor(kind), key))
                 .orElseThrow(() -> ApiException.notFound("В справочнике нет такой записи."));
         if (status == null || !STATUSES.contains(status) || (NPC_ONLY.equals(status) && !CLASS.equals(kind))) {
             throw ApiException.badRequest("Неизвестный статус.");

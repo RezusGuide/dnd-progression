@@ -44,6 +44,10 @@ public class Character {
 
     private String race;
 
+    // Subrace key (the tiefling's heritage, e.g. LEVISTUS); null = none or
+    // made before heritages existed (a tiefling then counts as ASMODEUS).
+    private String subrace;
+
     @Column(nullable = false)
     @Builder.Default
     private int level = 1;

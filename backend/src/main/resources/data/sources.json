@@ -22,5 +22,6 @@
   { "key": "DMG", "name": "Dungeon Masters Guild" },
   { "key": "LL", "name": "laserllama" },
   { "key": "UA", "name": "Unearthed Arcana" },
-  { "key": "HB", "name": "Homebrew: домашние правила" }
+  { "key": "HB", "name": "Homebrew: домашние правила" },
+  { "key": "MTF", "name": "Mordenkainen's Tome of Foes" }
 ]

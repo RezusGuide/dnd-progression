@@ -160,7 +160,119 @@
     "srd": true,
     "id": "tiefling",
     "status": "allowed",
-    "source": "PH14"
+    "source": "PH14",
+    "subraceLabel": "Наследие",
+    "subraceDefault": "ASMODEUS",
+    "subraces": [
+      {
+        "key": "ASMODEUS",
+        "nameRu": "Асмодей",
+        "bonuses": {
+          "CHA": 2,
+          "INT": 1
+        },
+        "cantrip": "thaumaturgy",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "BAALZEBUL",
+        "nameRu": "Баалзебул",
+        "bonuses": {
+          "CHA": 2,
+          "INT": 1
+        },
+        "cantrip": "thaumaturgy",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "DISPATER",
+        "nameRu": "Диспатер",
+        "bonuses": {
+          "CHA": 2,
+          "DEX": 1
+        },
+        "cantrip": "thaumaturgy",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "FIERNA",
+        "nameRu": "Фиерна",
+        "bonuses": {
+          "CHA": 2,
+          "WIS": 1
+        },
+        "cantrip": "friends",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "GLASYA",
+        "nameRu": "Гласия",
+        "bonuses": {
+          "CHA": 2,
+          "DEX": 1
+        },
+        "cantrip": "minor-illusion",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "LEVISTUS",
+        "nameRu": "Левистус",
+        "bonuses": {
+          "CHA": 2,
+          "CON": 1
+        },
+        "cantrip": "ray-of-frost",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "MAMMON",
+        "nameRu": "Маммон",
+        "bonuses": {
+          "CHA": 2,
+          "INT": 1
+        },
+        "cantrip": "mage-hand",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "MEPHISTOPHELES",
+        "nameRu": "Мефистофель",
+        "bonuses": {
+          "CHA": 2,
+          "INT": 1
+        },
+        "cantrip": "mage-hand",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      },
+      {
+        "key": "ZARIEL",
+        "nameRu": "Зариэль",
+        "bonuses": {
+          "CHA": 2,
+          "STR": 1
+        },
+        "cantrip": "thaumaturgy",
+        "source": "MTF",
+        "status": "allowed",
+        "verify": true
+      }
+    ]
   },
   {
     "key": "Dragonborn",

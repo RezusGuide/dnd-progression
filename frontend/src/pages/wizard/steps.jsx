@@ -10,7 +10,7 @@ import {
 } from '../../lib/dnd-rules'
 import { resizeImageFile } from '../../lib/image'
 import {
-    CUSTOM, MANUAL_SKILL_LIMIT, baseScores, cantripLimit, customBackgroundRow, customRaceRow, finalScores, isLocked, isManualClass,
+    CUSTOM, MANUAL_SKILL_LIMIT, baseScores, subracesOf, cantripLimit, customBackgroundRow, customRaceRow, finalScores, isLocked, isManualClass,
     isPickable, isSrdRace, lockedSkills, raceBonuses, selectedClass, selectedRace, usesFlexible,
 } from './wizardModel'
 
@@ -99,7 +99,18 @@ export function RaceStep({ draft, set, data }) {
     const locked = listed.filter((r) => isLocked(r) && match(r))
     const customShown = match({ key: 'custom', nameRu: 'Другое' }) && (isPickable(customRow) || isLocked(customRow))
     const flexible = usesFlexible(draft, race)
-    const pick = (key) => set({ raceKey: key, raceBonusChoice: [], raceSkills: [], flexible: false })
+    const pick = (key) => {
+        if (key === draft.raceKey) return
+        const next = data.races.find((r) => r.key === key)
+        // The base heritage is preselected, the player may change it.
+        const base = subracesOf(next).find((s) => s.key === next?.subraceDefault)
+        set({ raceKey: key, raceBonusChoice: [], raceSkills: [], flexible: false, raceSubrace: base?.key || '' })
+    }
+    const subraces = subracesOf(race)
+    const spellTitle = (id) => {
+        const s = data.spells.find((sp) => sp.id === id)
+        return s ? spellName(s) : id
+    }
     return (
         <>
             <SearchField label="Поиск расы" value={query} onChange={setQuery} />
@@ -124,6 +135,21 @@ export function RaceStep({ draft, set, data }) {
                 ) : <LockedCard title="Другое" />)}
             </div>
             {open.length + locked.length === 0 && !customShown && <p className="wiz-help">Ничего не нашлось.</p>}
+
+            {race && subraces.length > 0 && (
+                <Dossier className="wiz-sub">
+                    <p className="sheet-label">{race.subraceLabel || 'Подраса'} · <SourceCode code={subraces[0].source} /></p>
+                    <p className="wiz-help">Бонусы и заговор наследия; заклинания 3 и 5 уровня впишите по книге в «Умения и особенности».</p>
+                    <div className="wiz-grid wiz-subraces">
+                        {subraces.map((s) => (
+                            <ChoiceCard key={s.key} title={s.nameRu} selected={draft.raceSubrace === s.key}
+                                onSelect={() => set({ raceSubrace: s.key })}>
+                                <span className="wiz-card-meta">{bonusText(s.bonuses)} · заговор «{spellTitle(s.cantrip)}»</span>
+                            </ChoiceCard>
+                        ))}
+                    </div>
+                </Dossier>
+            )}
 
             {race && isSrdRace(race) && (
                 <label className="wiz-skill wiz-flex-toggle">

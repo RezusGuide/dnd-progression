@@ -13,7 +13,7 @@ import {
     RaceStep, SkillsStep,
 } from './steps'
 import {
-    CUSTOM, abilitiesValid, cantripLimit, classHitDie, classReady, clearDraft, customBackgroundRow, customRaceRow, finalScores, isManualClass,
+    CUSTOM, abilitiesValid, cantripLimit, raceTitle, classHitDie, classReady, clearDraft, customBackgroundRow, customRaceRow, finalScores, isManualClass,
     isPickable, loadDraft, lockedSkills, raceReady, saveDraft, selectedBackground, selectedClass, selectedRace, toPayload,
 } from './wizardModel'
 import '../../styles/sheet.css'
@@ -178,7 +178,7 @@ export default function CreateWizard() {
 
 // "Сводка дела": what is chosen so far and the final ability scores.
 function Summary({ draft, data, full = false }) {
-    const race = draft.raceKey === CUSTOM ? draft.customRaceName : selectedRace(draft, data.races)?.nameRu
+    const race = draft.raceKey === CUSTOM ? draft.customRaceName : raceTitle(draft, selectedRace(draft, data.races))
     const cls = selectedClass(draft, data.classes)
     const bg = draft.backgroundKey === CUSTOM ? draft.customBackgroundName : selectedBackground(draft, data.backgrounds)?.nameRu
     const finals = finalScores(draft, data.races)

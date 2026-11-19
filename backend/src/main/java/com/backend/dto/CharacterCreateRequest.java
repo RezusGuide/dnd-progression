@@ -19,6 +19,8 @@ public class CharacterCreateRequest {
     private Map<String, Integer> customRaceBonuses = new HashMap<>();
     // Half-elf: the two abilities that get +1.
     private List<String> raceBonusChoice = new ArrayList<>();
+    // Subrace key for races that have them (tiefling heritage, e.g. LEVISTUS).
+    private String raceSubrace;
     // Half-elf: two skills of any kind.
     private List<String> raceSkills = new ArrayList<>();
     // Flexible origin: +2/+1 or +1/+1/+1 in any abilities. Required for

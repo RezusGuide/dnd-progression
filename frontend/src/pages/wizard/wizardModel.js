@@ -17,6 +17,8 @@ export function emptyDraft() {
         customRaceName: '',
         customRaceBonuses: blankScores(0),
         raceBonusChoice: [],
+        // Subrace key (tiefling heritage, e.g. LEVISTUS); '' = not chosen yet.
+        raceSubrace: '',
         raceSkills: [],
         // Flexible origin (+2/+1 or +1/+1/+1): always for races without SRD
         // mechanics, by choice ("Гибкие бонусы") for SRD races.
@@ -121,7 +123,23 @@ export function classHitDie(draft, cls) {
     return isManualClass(cls) ? draft.customHitDie : cls.hitDie
 }
 
-// Racial bonuses as {STR: 2, ...}, including the half-elf's two picks.
+// Subraces players may pick (the tiefling's heritages); [] for other races.
+export function subracesOf(race) {
+    return (race?.subraces || []).filter((s) => !s.status || s.status === 'allowed')
+}
+
+export function selectedSubrace(draft, race) {
+    return subracesOf(race).find((s) => s.key === draft.raceSubrace) || null
+}
+
+// «Тифлинг (Левистус)».
+export function raceTitle(draft, race) {
+    const sub = selectedSubrace(draft, race)
+    return race ? (sub ? `${race.nameRu} (${sub.nameRu})` : race.nameRu) : ''
+}
+
+// Racial bonuses as {STR: 2, ...}, including the half-elf's two picks;
+// a chosen subrace's bonuses replace the race's.
 export function raceBonuses(draft, races) {
     if (draft.raceKey === CUSTOM) return { ...draft.customRaceBonuses }
     const race = selectedRace(draft, races)
@@ -129,7 +147,8 @@ export function raceBonuses(draft, races) {
     if (usesFlexible(draft, race)) {
         return Object.fromEntries(Object.entries(draft.flexibleBonuses).filter(([, v]) => v))
     }
-    const out = { ...race.bonuses }
+    const sub = selectedSubrace(draft, race)
+    const out = { ...(sub ? sub.bonuses : race.bonuses) }
     if (race.bonusChoice) {
         for (const key of draft.raceBonusChoice) out[key] = (out[key] || 0) + race.bonusChoice.amount
     }
@@ -175,6 +194,7 @@ export function lockedSkills(draft, races, backgrounds) {
 export function raceReady(draft, races) {
     const race = selectedRace(draft, races)
     if (!race || !isPickable(race)) return false
+    if (subracesOf(race).length > 0 && !selectedSubrace(draft, race)) return false
     if (usesFlexible(draft, race)) return isValidFlexibleBonuses(draft.flexibleBonuses)
     return !race.bonusChoice || draft.raceBonusChoice.length === race.bonusChoice.count
 }
@@ -215,6 +235,7 @@ export function toPayload(draft, races, classes) {
         customRaceName: draft.customRaceName,
         customRaceBonuses: draft.customRaceBonuses,
         raceBonusChoice: draft.raceBonusChoice,
+        raceSubrace: draft.raceKey !== CUSTOM && race?.subraces ? draft.raceSubrace || null : null,
         raceSkills: draft.raceSkills,
         classKey: draft.classKey,
         backgroundKey: draft.backgroundKey,

@@ -10,7 +10,7 @@ import RuneBadge from '../../components/brand/RuneBadge'
 import MimicChip from '../../components/chest/MimicChip'
 import { useSealedCounts } from '../../lib/chest'
 import { useRefData } from '../../lib/refData'
-import { ALIGNMENTS, CLASSES, RACES, className, raceName } from '../../constants/dnd-ru'
+import { ALIGNMENTS, CLASSES, RACES, SUBRACES, className, raceName } from '../../constants/dnd-ru'
 import { abilityMod, averageHitDie, canLevelUp, formatMod, levelUpHp, nextLevelXp } from '../../lib/dnd-rules'
 import { resizeImageFile } from '../../lib/image'
 import { KeySelect, Labelled, NumberValue, TextValue } from './parts'
@@ -56,7 +56,8 @@ export default function SheetHeader({ character, form, update, canEdit, editing,
     const caseNo = String(character.id).padStart(4, '0')
     const summary = [
         className(form.characterClass),
-        raceName(form.race),
+        character.subrace && form.race === character.race
+            ? `${raceName(form.race)} (${SUBRACES[character.subrace] || character.subrace})` : raceName(form.race),
         `${form.level} уровень`,
         form.background,
         form.alignment,

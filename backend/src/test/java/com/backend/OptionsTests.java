@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 
@@ -40,6 +41,7 @@ class OptionsTests {
         optionsService.setStatus("CLASS", "Fighter", "allowed");
         optionsService.setStatus("RACE", "CUSTOM", "undecided");
         optionsService.setStatus("BACKGROUND", "CUSTOM", "allowed");
+        optionsService.setStatus("SUBRACE", "Tiefling:LEVISTUS", "allowed");
         optionsService.setFlag("magic_continent", false, "");
     }
 
@@ -113,6 +115,47 @@ class OptionsTests {
         assertTrue(optionsService.isClosed(OptionsService.CLASS, "Druid"));
         assertTrue(optionsService.isClosed(OptionsService.RACE, "Kenku"));
         assertFalse(optionsService.isClosed(OptionsService.RACE, "Human"));
+    }
+
+    // Stage 13: tiefling heritages (MTF). Fighter, standard array:
+    // STR 15, DEX 14, CON 13, INT 12, WIS 10, CHA 8.
+    @Test
+    void tieflingHeritageGivesItsBonuses() {
+        User player = newPlayer();
+        CharacterCreateRequest r = fighter("Tiefling");
+        r.setRaceSubrace("LEVISTUS");
+        Character c = creationService.create(r, player.getId());
+        assertEquals(10, c.getCharisma());     // 8 + 2
+        assertEquals(14, c.getConstitution()); // 13 + 1
+        assertEquals(12, c.getIntelligence()); // no INT +1 of the base tiefling
+        assertEquals("LEVISTUS", c.getSubrace());
+        assertTrue(c.getFeaturesAndTraits().contains("Наследие: Левистус (MTF). Заговор «Луч холода»"));
+        assertFalse(c.getFeaturesAndTraits().contains("Дьявольское наследие"));
+
+        // No heritage chosen: Asmodeus, the base tiefling.
+        Character plain = creationService.create(fighter("Tiefling"), player.getId());
+        assertEquals("ASMODEUS", plain.getSubrace());
+        assertEquals(13, plain.getIntelligence());
+    }
+
+    @Test
+    void closedHeritageIsRefused() throws Exception {
+        optionsService.setStatus("SUBRACE", "Tiefling:LEVISTUS", "closed");
+        User player = newPlayer();
+        CharacterCreateRequest r = fighter("Tiefling");
+        r.setRaceSubrace("LEVISTUS");
+        ApiException e = assertThrows(ApiException.class, () -> creationService.create(r, player.getId()));
+        assertEquals("Это наследие пока закрыто для оформления.", e.getMessage());
+
+        // Players do not see it; the GM does, with its status.
+        JsonNode tiefling = playerRaces().get("Tiefling");
+        List<String> shown = new ArrayList<>();
+        tiefling.get("subraces").forEach(s -> shown.add(s.get("key").asText()));
+        assertFalse(shown.contains("LEVISTUS"));
+        assertEquals(8, shown.size());
+
+        r.setRaceSubrace("NOSUCH");
+        assertThrows(ApiException.class, () -> creationService.create(r, player.getId()));
     }
 
     @Test

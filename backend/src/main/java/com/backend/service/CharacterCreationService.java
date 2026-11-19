@@ -80,6 +80,7 @@ public class CharacterCreationService {
         int speed = 30;
         String raceLanguages = "";
         String raceTraits = "";
+        String subraceKey = null;
         if (CUSTOM.equals(req.getRaceKey())) {
             if (!options.isAllowed(OptionsService.RACE, OptionsService.CUSTOM_RACE, gm)) {
                 throw ApiException.badRequest("Эта раса пока закрыта для оформления.");
@@ -103,13 +104,26 @@ public class CharacterCreationService {
                 throw ApiException.badRequest("Эта раса пока закрыта для оформления.");
             }
             raceName = race.get("key").asText();
+            // Subrace (the tiefling's heritage): its bonuses replace the race's.
+            JsonNode subrace = null;
+            if (race.has("subraces")) {
+                subraceKey = blankToNull(req.getRaceSubrace()) != null ? req.getRaceSubrace().strip().toUpperCase()
+                        : race.path("subraceDefault").asText(null);
+                String fullKey = raceName + ":" + subraceKey;
+                subrace = options.findSubrace(fullKey)
+                        .orElseThrow(() -> ApiException.badRequest("Выберите наследие."));
+                if (!options.isAllowed(OptionsService.SUBRACE, fullKey, gm)) {
+                    throw ApiException.badRequest("Это наследие пока закрыто для оформления.");
+                }
+            }
             boolean srd = race.path("srd").asBoolean(true);
             boolean flexible = !srd || !req.getFlexibleBonuses().isEmpty();
             if (flexible) {
                 // Flexible origin replaces the fixed bonuses (and the half-elf choice).
                 bonuses.putAll(flexibleBonuses(req.getFlexibleBonuses()));
             } else {
-                race.get("bonuses").fields().forEachRemaining(e -> bonuses.merge(e.getKey(), e.getValue().asInt(), Integer::sum));
+                JsonNode fixed = subrace != null ? subrace.get("bonuses") : race.get("bonuses");
+                fixed.fields().forEachRemaining(e -> bonuses.merge(e.getKey(), e.getValue().asInt(), Integer::sum));
             }
             JsonNode choice = flexible ? null : race.get("bonusChoice");
             if (choice != null) {
@@ -133,7 +147,13 @@ public class CharacterCreationService {
             if (srd) {
                 speed = race.get("speed").asInt();
                 raceLanguages = String.join(", ", asList(race.get("languages")));
-                raceTraits = String.join("\n", asList(race.get("traits")));
+                List<String> traits = asList(race.get("traits"));
+                if (subrace != null) {
+                    // The heritage replaces the general «Дьявольское наследие» line.
+                    traits.removeIf(line -> line.startsWith("Дьявольское наследие"));
+                    traits.add(heritageLine(race, subrace));
+                }
+                raceTraits = String.join("\n", traits);
             } else {
                 speed = req.getRaceSpeed() != null ? req.getRaceSpeed() : race.path("speed").asInt(30);
                 if (speed < 5 || speed > 60) throw ApiException.badRequest("Скорость расы — от 5 до 60 футов.");
@@ -308,6 +328,7 @@ public class CharacterCreationService {
                 .name(name)
                 .characterClass(cls.get("key").asText())
                 .race(raceName)
+                .subrace(subraceKey)
                 .background(backgroundName)
                 .alignment(blankToNull(req.getAlignment()))
                 .playerName(blankToNull(req.getPlayerName()))
@@ -358,6 +379,17 @@ public class CharacterCreationService {
                 .build());
 
         return character;
+    }
+
+    // «Наследие: Левистус (MTF). Заговор «Луч холода»; …» - no book text, only
+    // the name and the cantrip; the 3rd and 5th level spells come from the book.
+    private String heritageLine(JsonNode race, JsonNode subrace) {
+        String cantrip = subrace.path("cantrip").asText(null);
+        String cantripName = cantrip != null && spellRegistry.exists(cantrip)
+                ? spellRegistry.getSpell(cantrip).getNameRu() : cantrip;
+        return race.path("subraceLabel").asText("Подраса") + ": " + subrace.path("nameRu").asText()
+                + " (" + subrace.path("source").asText("") + "). Заговор «" + cantripName
+                + "»; заклинания наследия 3 и 5 уровня впишите по книге.";
     }
 
     // +2/+1 or +1/+1/+1, each to a different ability.

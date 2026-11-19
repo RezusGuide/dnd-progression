@@ -49,6 +49,8 @@ export default function AdminOptions() {
                         </select>
                     </label>
                     <OptionsTable title="Расы" kind="race" rows={view.races} statuses={RACE_STATUSES} filter={filter} flags={view.flags} onStatus={setStatus} />
+                    <OptionsTable title="Подрасы (наследия тифлинга)" kind="subrace" rows={view.subraces || []} statuses={['allowed', 'closed']}
+                        filter={filter} flags={view.flags} onStatus={setStatus} />
                     <OptionsTable title="Классы" kind="class" rows={view.classes} statuses={CLASS_STATUSES} filter={filter} flags={view.flags} onStatus={setStatus} />
                     {/* Backgrounds: only "Своя" has a status worth switching. */}
                     <OptionsTable title="Предыстории" kind="background" rows={(view.backgrounds || []).filter((r) => r.key === 'CUSTOM')}
@@ -86,6 +88,7 @@ function OptionsTable({ title, kind, rows, statuses, filter, flags, onStatus }) 
                                 <th scope="row">
                                     {r.nameRu}
                                     {r.srd && <span className="options-tag">SRD</span>}
+                                    {r.verify && <span className="options-tag options-verify" title="Таблица составлена по памяти">сверить с книгой</span>}
                                 </th>
                                 <td className="options-source"><SourceCode code={r.source} /></td>
                                 <td>

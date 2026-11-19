@@ -175,3 +175,9 @@ export function formatDateTime(value) {
     const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
     return `${date}, ${time}`
 }
+
+// Tiefling heritages (MTF), for the sheet header: «Тифлинг (Левистус)».
+export const SUBRACES = {
+    ASMODEUS: 'Асмодей', BAALZEBUL: 'Баалзебул', DISPATER: 'Диспатер', FIERNA: 'Фиерна', GLASYA: 'Гласия',
+    LEVISTUS: 'Левистус', MAMMON: 'Маммон', MEPHISTOPHELES: 'Мефистофель', ZARIEL: 'Зариэль',
+}
