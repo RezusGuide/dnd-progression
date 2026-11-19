@@ -94,7 +94,7 @@ notepad "$env:LOCALAPPDATA\zlatopryady\.env.home"
 .\deploy\home\status.ps1
 ```
 
-Должно быть «работает», `/api/health` → `ok`, база → `ok`. Логи: `%LOCALAPPDATA%\zlatopryady\logs\backend.log` (сам сервер) и `run.log` (запуски и перезапуски).
+Первой строкой `status.ps1` показывает время ПК и пояс Windows: сверьте с телефоном. Если часы отстают или спешат, исправьте их в «Параметры → Время и язык» (иначе у игроков съезжают сессии в календаре). Дальше должно быть «работает», `/api/health` → `ok`, база → `ok`. Логи: `%LOCALAPPDATA%\zlatopryady\logs\backend.log` (сам сервер) и `run.log` (запуски и перезапуски).
 
 При **первом** старте с новой версией сверьте лог с [RELEASE.md](RELEASE.md), раздел 3: `World: seeded 12 articles`, `Backfilled campaign rules…`, и никаких ошибок `NOT NULL`. До первого запуска сделайте бэкап Neon (RELEASE.md, раздел 1).
 
@@ -120,7 +120,7 @@ notepad "$env:LOCALAPPDATA\zlatopryady\.env.home"
 .\deploy\home\install-autostart.ps1
 ```
 
-Создаёт задачу «Zlatopryady backend» в Планировщике: при входе в Windows `run.ps1` стартует скрыто, от вашего пользователя. Запустить сразу, не перезаходя:
+Создаёт задачу «Zlatopryady backend» в Планировщике: через минуту после входа в Windows `run.ps1` стартует скрыто, от вашего пользователя. Если задача не запустилась, Планировщик повторит до 3 раз раз в минуту. Повторный запуск скрипта обновляет уже созданную задачу (так же, как вы настроили руками), работающий бэкенд при этом не останавливается. Запустить сразу, не перезаходя:
 
 ```powershell
 Start-ScheduledTask -TaskName 'Zlatopryady backend'

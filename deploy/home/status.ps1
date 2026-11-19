@@ -4,6 +4,13 @@
 . "$PSScriptRoot\_common.ps1"
 $ErrorActionPreference = 'Continue'
 
+# Часы ПК: если они спешат или отстают, у игроков «съезжают» сессии и
+# пропуска. Сверьте с телефоном.
+$tz = [TimeZoneInfo]::Local
+Write-Host '== Время ПК'
+Write-Host ("   {0:yyyy-MM-dd HH:mm:ss}, пояс Windows: {1} [{2}]" -f (Get-Date), $tz.DisplayName, $tz.Id)
+Write-Host ("   UTC: {0:yyyy-MM-dd HH:mm:ss}. Не совпадает с телефоном - Параметры > Время и язык > Синхронизировать." -f (Get-Date).ToUniversalTime())
+
 Write-Host '== Процесс'
 $proc = Get-BackendProcess
 if ($proc) { $proc | ForEach-Object { Write-Host ("   работает, PID {0}, запущен {1}" -f $_.ProcessId, $_.CreationDate) } }

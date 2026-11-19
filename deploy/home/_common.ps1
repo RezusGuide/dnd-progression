@@ -26,7 +26,18 @@ function Write-RunLog([string]$Message) {
     New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
     $line = '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f (Get-Date), $Message
     Write-Host $line
-    Add-Content -Path $RunLog -Value $line -Encoding UTF8
+    # Строка уходит одной записью вместе с переводом строки: две записи из
+    # разных окон не склеиваются. Если прошлая запись оборвалась без
+    # перевода строки, сначала заканчиваем её.
+    $prefix = ''
+    if ((Test-Path $RunLog) -and (Get-Item $RunLog).Length -gt 0) {
+        $fs = [IO.File]::Open($RunLog, 'Open', 'Read', 'ReadWrite')
+        try {
+            [void]$fs.Seek(-1, 'End')
+            if ($fs.ReadByte() -ne 10) { $prefix = "`r`n" }
+        } finally { $fs.Dispose() }
+    }
+    [IO.File]::AppendAllText($RunLog, $prefix + $line + "`r`n", (New-Object Text.UTF8Encoding($true)))
 }
 
 function Get-JavaMajor([string]$JavaExe) {
