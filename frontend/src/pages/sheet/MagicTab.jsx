@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Button, EmptyState, HelpTip } from '../../components/ui'
+import { Button, EmptyState, HelpTip, Modal } from '../../components/ui'
+import { useAuth } from '../../context/AuthContext'
 import { ABILITIES, className } from '../../constants/dnd-ru'
 import { isNonCaster, isSpellEligible } from '../../constants/casterClasses'
 import { spellDescription, spellName } from '../../constants/spellText'
 import {
-    ABILITY_FIELDS, abilityMod, formatMod, isPreparingCaster, preparedLimit, proficiencyBonus, spellAttackBonus,
+    ABILITY_FIELDS, abilityMod, cantripsKnown, formatMod, isPreparingCaster, preparedLimit, proficiencyBonus, spellAttackBonus,
     spellSaveDC, spellSlotsFor, spellcastingAbility,
 } from '../../lib/dnd-rules'
 import { NumberValue, SheetSection } from './parts'
@@ -16,8 +17,9 @@ const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 // spells.json (*Ru fields); the English field is the fallback.
 const ru = (info, key) => info[`${key}Ru`] || info[key] || ''
 
-// onPrepare is set for preparing casters on spells of level 1+.
-function SpellRow({ spell, meta, onPrepare, canEdit }) {
+// onPrepare is set for preparing casters on spells of level 1+; onRemove
+// when this user may take the spell off the sheet.
+function SpellRow({ spell, meta, onPrepare, canEdit, onRemove }) {
     const [open, setOpen] = useState(false)
     const info = { ...meta, ...spell }
     return (
@@ -33,6 +35,10 @@ function SpellRow({ spell, meta, onPrepare, canEdit }) {
                             onChange={(e) => onPrepare(spell.spellId, e.target.checked)} />
                         <span>Подготовлено</span>
                     </label>
+                )}
+                {onRemove && (
+                    <button type="button" className="spell-remove" onClick={() => onRemove(spell)}
+                        aria-label={`Убрать «${spellName(info)}» из листа`}>Убрать</button>
                 )}
             </div>
             {open && (
@@ -50,8 +56,10 @@ function SpellRow({ spell, meta, onPrepare, canEdit }) {
 
 const NOTE_STATUS = { PENDING: 'На рассмотрении', APPROVED: 'Одобрено', REJECTED: 'Отказано' }
 
-export default function MagicTab({ character, form, update, canEdit, editing, knownSpells, notes = [], catalog, addCantrip, setPrepared }) {
+export default function MagicTab({ character, form, update, canEdit, editing, knownSpells, notes = [], catalog, addCantrip, removeSpell, spellError, setPrepared }) {
+    const { isGm } = useAuth()
     const [cantripChoice, setCantripChoice] = useState('')
+    const [removing, setRemoving] = useState(null) // spell waiting for confirmation
 
     if (isNonCaster(form.characterClass)) {
         return (
@@ -103,6 +111,16 @@ export default function MagicTab({ character, form, update, canEdit, editing, kn
     const groups = {}
     for (const s of knownSpells) (groups[s.level] ||= []).push(s)
     const groupLevels = Object.keys(groups).map(Number).sort((a, b) => a - b)
+    // The owner removes cantrips; spells of a level came through an approved
+    // note, only the GM removes them. The cantrip limit binds players only.
+    const mayRemove = (s) => canEdit && !!removeSpell && (isGm || s.level === 0)
+    const cantripCount = knownSpells.filter((s) => s.level === 0).length
+    const cantripMax = cantripsKnown(form.characterClass, form.level)
+    const atLimit = !isGm && cantripMax != null && cantripCount >= cantripMax
+    const confirmRemove = async () => {
+        const ok = await removeSpell(removing.spellId)
+        if (ok) setRemoving(null)
+    }
     const cantripOptions = catalog
         .filter((s) => s.level === 0)
         .filter((s) => !knownSpells.some((k) => k.spellId === s.id))
@@ -200,7 +218,8 @@ export default function MagicTab({ character, form, update, canEdit, editing, kn
                         <ul className="spell-list">
                             {groups[level].map((s) => (
                                 <SpellRow key={s.spellId} spell={s} meta={byId[s.spellId]} canEdit={canEdit}
-                                    onPrepare={preparing && level > 0 ? setPrepared : null} />
+                                    onPrepare={preparing && level > 0 ? setPrepared : null}
+                                    onRemove={mayRemove(s) ? setRemoving : null} />
                             ))}
                         </ul>
                     </div>
@@ -222,7 +241,13 @@ export default function MagicTab({ character, form, update, canEdit, editing, kn
                     </div>
                 )}
 
-                {canEdit && (
+                {spellError && <p className="ui-field-error" role="alert"><span aria-hidden="true">✕</span> {spellError}</p>}
+                {canEdit && cantripMax != null && (
+                    <p className="magic-cantrip-count" role="status">
+                        Заговоров {cantripCount} из {cantripMax}{atLimit && '. Чтобы взять другой, уберите один из листа.'}
+                    </p>
+                )}
+                {canEdit && !atLimit && (
                     <div className="magic-add">
                         <select className="sheet-input" aria-label="Заговор" value={cantripChoice} onChange={(e) => setCantripChoice(e.target.value)}>
                             <option value="">— Выбрать заговор —</option>
@@ -232,6 +257,24 @@ export default function MagicTab({ character, form, update, canEdit, editing, kn
                     </div>
                 )}
             </SheetSection>
+
+            {removing && (
+                <Modal
+                    title={removing.level === 0 ? 'Убрать заговор' : 'Убрать заклинание'}
+                    onClose={() => setRemoving(null)}
+                    actions={<>
+                        <Button variant="ghost" onClick={() => setRemoving(null)}>Отмена</Button>
+                        <Button variant="danger" onClick={confirmRemove}>Убрать</Button>
+                    </>}
+                >
+                    <p>
+                        {removing.level === 0
+                            ? `Убрать заговор «${spellName({ ...byId[removing.spellId], ...removing })}» из листа?`
+                            : `Убрать заклинание «${spellName({ ...byId[removing.spellId], ...removing })}» из листа? Тема снова откроется на столе исследований.`}
+                    </p>
+                    {removing.level === 0 && !isGm && <p className="sheet-prose">Вместо него можно будет выбрать другой заговор.</p>}
+                </Modal>
+            )}
         </div>
     )
 }

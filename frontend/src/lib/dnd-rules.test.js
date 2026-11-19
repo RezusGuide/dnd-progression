@@ -5,7 +5,7 @@ import {
     skillBonus, spellAttackBonus, spellSaveDC, spellSlotsFor, spellcastingAbility,
     hitDiceLeft, shortRest, startingHp, pointBuyCost, pointBuySpent, isStandardArray,
     roll4d6, withBonuses, averageHitDie, levelUpHp, isValidFlexibleBonuses, isPreparingCaster, preparedLimit,
-    encounterDifficulty, encounterMultiplier,
+    encounterDifficulty, encounterMultiplier, cantripsKnown,
 } from './dnd-rules'
 
 describe('ability modifiers', () => {
@@ -331,5 +331,15 @@ describe('encounter difficulty (DMG 2014)', () => {
         expect(encounterDifficulty([1, 1, 1, 1], [{ cr: '3', count: 1 }]).difficulty).toBe('DEADLY')
         expect(encounterDifficulty([5, 5, 5, 5], [{ cr: '1/8', count: 1 }]).difficulty).toBe('TRIVIAL')
         expect(encounterDifficulty([3], []).difficulty).toBe('TRIVIAL')
+    })
+})
+
+describe('cantrips known', () => {
+    it('follows the class tables', () => {
+        expect(cantripsKnown('Warlock', 1)).toBe(2)
+        expect(cantripsKnown('Warlock', 4)).toBe(3)
+        expect(cantripsKnown('Sorcerer', 10)).toBe(6)
+        expect(cantripsKnown('Artificer', 10)).toBe(3)
+        expect(cantripsKnown('Fighter', 5)).toBeNull()
     })
 })

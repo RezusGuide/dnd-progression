@@ -29,6 +29,7 @@ export const ACTION_LABEL = {
     DREAM_STAGE: 'Стадия погружения',
     XP_GRANTED: 'Начислен опыт',
     INSPIRATION: 'Вдохновение',
+    SPELL_REMOVED: 'Заклинание убрано',
 }
 
 export const APPROVAL_LABEL = { APPROVED: 'Одобрено', PENDING: 'На рассмотрении', REJECTED: 'Отказано' }

@@ -65,6 +65,7 @@ public class SpellResearchService {
     private final SpellRegistry spellRegistry;
     private final MagicData magic;
     private final GmLogService gmLog;
+    private final DataRegistry data;
     // Classic Jackson 2 for the TEXT columns, as elsewhere in this codebase.
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -403,12 +404,57 @@ public class SpellResearchService {
             throw ApiException.conflict("Этот заговор уже есть в личном деле.");
         }
         if (!isCaster(c)) throw ApiException.badRequest("Этот класс не пользуется магией.");
+        Integer limit = cantripLimit(c);
+        if (limit != null && !AdmissionService.isGm(user)) {
+            long known = knownSpellRepository.findAllByCharacterId(characterId).stream()
+                    .filter(ks -> spellRegistry.exists(ks.getSpellId()) && spellRegistry.getSpell(ks.getSpellId()).getLevel() == 0)
+                    .count();
+            if (known >= limit) {
+                throw ApiException.badRequest("Заговоров уже " + known + " из " + limit + ". Уберите один, чтобы взять другой.");
+            }
+        }
         CasterType listed = SpellAccess.casterType(c.getCharacterClass());
         if (listed != null && listed != CasterType.ARTIFICER
                 && (spell.getClasses() == null || !spell.getClasses().contains(c.getCharacterClass().strip().toUpperCase()))) {
             throw ApiException.badRequest("«" + (spell.getNameRu() != null ? spell.getNameRu() : spell.getName()) + "» не заговор этого класса.");
         }
         knownSpellRepository.save(KnownSpell.builder().character(c).spellId(spellId).build());
+    }
+
+    /**
+     * Cantrips the character may know (class table by level), or null when
+     * the class has no table in the data (typed in from the book).
+     */
+    Integer cantripLimit(Character c) {
+        if (c.getCharacterClass() == null) return null;
+        return data.find("classes", c.getCharacterClass())
+                .filter(cls -> cls.hasNonNull("cantrips"))
+                .map(cls -> CharacterRules.cantripsKnown(cls.get("key").asText(), cls.get("cantrips").asInt(),
+                        Math.max(1, c.getLevel())))
+                .orElse(null);
+    }
+
+    /**
+     * Takes a spell off the sheet. The owner may remove a cantrip (it frees
+     * a place for another one); spells of level 1 and above came through an
+     * approved note, so only the GM removes them. The GM's removals go to
+     * the journal.
+     */
+    @Transactional
+    public void removeSpell(Long characterId, String spellId, User user) {
+        Character c = owned(characterId, user);
+        boolean gm = AdmissionService.isGm(user);
+        KnownSpell ks = knownSpellRepository.findByCharacterIdAndSpellId(characterId, spellId)
+                .orElseThrow(() -> ApiException.notFound("Этого заклинания нет в личном деле."));
+        Spell spell = spellRegistry.exists(spellId) ? spellRegistry.getSpell(spellId) : null;
+        if (!gm && (spell == null || spell.getLevel() != 0)) {
+            throw ApiException.forbidden("Заклинания круга убирает только ГМ.");
+        }
+        knownSpellRepository.delete(ks);
+        if (gm) {
+            String name = spell == null ? spellId : (spell.getNameRu() != null ? spell.getNameRu() : spell.getName());
+            gmLog.character(user, "SPELL_REMOVED", c, (spell != null && spell.getLevel() == 0 ? "Заговор «" : "Заклинание «") + name + "»");
+        }
     }
 
     // ── JSON columns ──

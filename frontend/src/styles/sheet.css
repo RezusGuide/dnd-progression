@@ -508,6 +508,9 @@ span.slot-pip { display: inline-block; }
 .spell-prepared { display: inline-flex; align-items: center; gap: 0.35rem; flex: none; font-family: var(--font-label); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; }
 .spell-prepared input { width: 18px; height: 18px; accent-color: var(--accent); }
 .spell-row.is-prepared .spell-prepared { color: var(--accent-text); }
+.spell-remove { flex: none; background: none; border: 0; padding: 0 0.25rem; min-height: 32px; font-family: var(--font-label); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; }
+.spell-remove:hover, .spell-remove:focus-visible { color: var(--danger); }
+.magic-cantrip-count { margin: 0.75rem 0 0.25rem; font-size: 0.88rem; color: var(--text-muted); }
 .spell-row.is-prepared .spell-name::before { content: '◆ '; color: var(--accent-text); }
 .spell-prepared-count { margin: 0 0 0.75rem; font-family: var(--font-label); letter-spacing: 0.04em; }
 .spell-prepared-count.is-over { color: var(--danger); font-weight: 700; }

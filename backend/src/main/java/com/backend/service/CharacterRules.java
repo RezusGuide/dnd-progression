@@ -37,6 +37,17 @@ public final class CharacterRules {
     }
 
     /**
+     * Cantrips known at a level (SRD class tables): the level-1 count plus
+     * one at 4th and 10th level; the artificer at 10th and 14th.
+     */
+    public static int cantripsKnown(String classKey, int levelOneCount, int level) {
+        if ("Artificer".equalsIgnoreCase(classKey)) {
+            return levelOneCount + (level >= 10 ? 1 : 0) + (level >= 14 ? 1 : 0);
+        }
+        return levelOneCount + (level >= 4 ? 1 : 0) + (level >= 10 ? 1 : 0);
+    }
+
+    /**
      * Hit points at the starting level: max hit die + CON at level 1, then
      * the die's rounded-up average + CON for every further level (minimum
      * 1 per level).

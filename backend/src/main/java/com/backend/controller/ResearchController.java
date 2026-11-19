@@ -48,6 +48,14 @@ public class ResearchController {
         return ResponseEntity.ok().build();
     }
 
+    // The owner removes cantrips, the GM any spell.
+    @DeleteMapping("/spells/{spellId}")
+    public ResponseEntity<Void> removeSpell(@PathVariable Long characterId, @PathVariable String spellId,
+                                            @AuthenticationPrincipal User user) {
+        research.removeSpell(characterId, spellId, user);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/research/topics")
     public ResponseEntity<List<ResearchTopicSummary>> topics(@PathVariable Long characterId,
                                                              @AuthenticationPrincipal User user) {

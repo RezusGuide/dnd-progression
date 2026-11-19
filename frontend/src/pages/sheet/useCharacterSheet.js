@@ -194,13 +194,30 @@ export default function useCharacterSheet(id) {
         setForm((f) => ({ ...f, ...(typeof patch === 'function' ? patch(f) : patch) }))
     }, [canEdit])
 
+    // Errors of adding / removing spells, shown under the spell list.
+    const [spellError, setSpellError] = useState('')
+
     const addCantrip = useCallback(async (spellId) => {
         if (!spellId) return
+        setSpellError('')
         try {
             await api.post(`/api/characters/${id}/cantrips/${spellId}`)
             refreshKnownSpells()
         } catch (err) {
-            console.error(err)
+            setSpellError(err.response?.data?.message || 'Заговор не добавился. Повторите.')
+        }
+    }, [id, refreshKnownSpells])
+
+    // «Убрать»: the owner removes cantrips, the GM any spell.
+    const removeSpell = useCallback(async (spellId) => {
+        setSpellError('')
+        try {
+            await api.delete(`/api/characters/${id}/spells/${spellId}`)
+            refreshKnownSpells()
+            return true
+        } catch (err) {
+            setSpellError(err.response?.data?.message || 'Не убралось. Повторите.')
+            return false
         }
     }, [id, refreshKnownSpells])
 
@@ -215,5 +232,5 @@ export default function useCharacterSheet(id) {
         }
     }, [id, refreshKnownSpells])
 
-    return { character, form, update, canEdit, saveState, loadError, knownSpells, notes, catalog, addCantrip, setPrepared, requests, requestLevelUp }
+    return { character, form, update, canEdit, saveState, loadError, knownSpells, notes, catalog, addCantrip, removeSpell, spellError, setPrepared, requests, requestLevelUp }
 }

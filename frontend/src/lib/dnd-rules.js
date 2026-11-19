@@ -285,6 +285,18 @@ export function startingHp(hitDie, conMod, level) {
     return hp
 }
 
+// Cantrips known (SRD class tables): the level-1 count, +1 at 4th and 10th
+// level; the artificer at 10th and 14th. null for classes without a table.
+const CANTRIPS_AT_FIRST = { Bard: 2, Cleric: 3, Druid: 2, Sorcerer: 4, Warlock: 2, Wizard: 3, Artificer: 2 }
+
+export function cantripsKnown(classKey, level) {
+    const base = CANTRIPS_AT_FIRST[classKey]
+    if (base == null) return null
+    const lvl = Math.max(1, level || 1)
+    if (classKey === 'Artificer') return base + (lvl >= 10 ? 1 : 0) + (lvl >= 14 ? 1 : 0)
+    return base + (lvl >= 4 ? 1 : 0) + (lvl >= 10 ? 1 : 0)
+}
+
 // ── Ability score generation (character creation) ──
 
 export const ABILITY_KEYS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
