@@ -330,3 +330,218 @@ export function submitBlocker(result, placed, bag) {
     if (!result.valid) return 'Сначала соедините все якоря'
     return null
 }
+
+// ── Solution cost (stage 13) ──
+
+/**
+ * Base aspects inside every aspect, recursively:
+ * { dawn: { dawn: 1 }, flame: { dawn: 1, steam: 1 }, life: { dawn: 1, shadow: 1, rift: 1 } }.
+ */
+export function baseCosts(aspects) {
+    const byKey = new Map((aspects || []).map((a) => [a.key, a]))
+    const memo = new Map()
+    const expand = (key) => {
+        if (memo.has(key)) return memo.get(key)
+        const parts = byKey.get(key)?.components || []
+        const out = {}
+        if (parts.length === 0) out[key] = 1
+        for (const p of parts) for (const [k, n] of Object.entries(expand(p))) out[k] = (out[k] || 0) + n
+        memo.set(key, out)
+        return out
+    }
+    return Object.fromEntries((aspects || []).map((a) => [a.key, expand(a.key)]))
+}
+
+const countAll = (counts) => Object.values(counts || {}).reduce((s, n) => s + n, 0)
+
+// A small binary heap of [priority, value] for the cheapest-chain search.
+function minHeap() {
+    const items = []
+    const swap = (i, j) => {
+        const t = items[i]
+        items[i] = items[j]
+        items[j] = t
+    }
+    return {
+        size: () => items.length,
+        push(priority, value) {
+            items.push([priority, value])
+            let i = items.length - 1
+            while (i > 0) {
+                const p = (i - 1) >> 1
+                if (items[p][0] <= items[i][0]) break
+                swap(p, i)
+                i = p
+            }
+        },
+        pop() {
+            const top = items[0]
+            const last = items.pop()
+            if (items.length) {
+                items[0] = last
+                let i = 0
+                for (;;) {
+                    const l = 2 * i + 1
+                    const r = l + 1
+                    let m = i
+                    if (l < items.length && items[l][0] < items[m][0]) m = l
+                    if (r < items.length && items[r][0] < items[m][0]) m = r
+                    if (m === i) break
+                    swap(m, i)
+                    i = m
+                }
+            }
+            return top
+        },
+    }
+}
+
+/**
+ * The cheapest chain of new cells from anchor `a` to anchor `b` on an empty
+ * grid (other anchors block their cells): Dijkstra over (cell, aspect), an
+ * aspect weighing its base aspects. Returns the aspect keys, or null.
+ */
+export function cheapestChain(graph, costs, radius, a, b, blocked = new Set()) {
+    const weight = (k) => countAll(costs[k])
+    const dist = new Map()
+    const prev = new Map()
+    const queue = minHeap()
+    const free = (c) => inGrid(c, radius) && !blocked.has(cellKey(c.q, c.r))
+    const visit = (cell, aspect, d, from) => {
+        const id = `${cellKey(cell.q, cell.r)}|${aspect}`
+        if (d >= (dist.get(id) ?? Infinity)) return
+        dist.set(id, d)
+        prev.set(id, from)
+        queue.push(d, { cell, aspect, id })
+    }
+    for (const n of neighbours(a)) {
+        if (!free(n)) continue
+        for (const asp of graph.linkedTo(a.aspect)) visit(n, asp, weight(asp), null)
+    }
+    while (queue.size()) {
+        const [d, cur] = queue.pop()
+        if (d > dist.get(cur.id)) continue
+        if (hexDistance(cur.cell, b) === 1 && graph.linked(cur.aspect, b.aspect)) {
+            const out = []
+            for (let id = cur.id; id; id = prev.get(id)) out.unshift(id.split('|')[1])
+            return out
+        }
+        for (const n of neighbours(cur.cell)) {
+            if (!free(n)) continue
+            for (const asp of graph.linkedTo(cur.aspect)) visit(n, asp, d + weight(asp), cur.id)
+        }
+    }
+    return null
+}
+
+/**
+ * «Примерная стоимость решения»: anchors joined one by one by the cheapest
+ * chains (exact for two anchors, an estimate for more). Returns
+ * { total, bases: { dawn: 2, ... }, aspects: { flame: 1, ... } } or null.
+ */
+export function solutionCost(graph, aspects, radius, anchors) {
+    if (!anchors?.length) return null
+    const costs = baseCosts(aspects)
+    const blocked = new Set(anchors.map((a) => cellKey(a.q, a.r)))
+    const joined = [anchors[0]]
+    const rest = anchors.slice(1)
+    const used = {}
+    while (rest.length) {
+        let best = null
+        for (const from of joined) {
+            for (const to of rest) {
+                const chain = cheapestChain(graph, costs, radius, from, to, blocked)
+                if (!chain) continue
+                const cost = chain.reduce((s, k) => s + countAll(costs[k]), 0)
+                if (!best || cost < best.cost) best = { cost, chain, to }
+            }
+        }
+        if (!best) return null
+        for (const k of best.chain) used[k] = (used[k] || 0) + 1
+        joined.push(best.to)
+        rest.splice(rest.indexOf(best.to), 1)
+    }
+    const bases = {}
+    for (const [k, n] of Object.entries(used)) {
+        for (const [b, m] of Object.entries(costs[k])) bases[b] = (bases[b] || 0) + m * n
+    }
+    return { total: countAll(bases), bases, aspects: used }
+}
+
+/**
+ * Base aspects missing for `need` ({ flame: 1, dawn: 2 }) even after
+ * combining what is in the bag: an aspect comes from the bag if it is
+ * there, otherwise from its recipe. { steam: 2 } or {} when it all fits.
+ */
+export function shortage(need, bag, aspects) {
+    const byKey = new Map((aspects || []).map((a) => [a.key, a]))
+    const left = { ...(bag || {}) }
+    const missing = {}
+    const take = (key, n) => {
+        const have = Math.min(n, Math.max(0, left[key] || 0))
+        left[key] = (left[key] || 0) - have
+        const rest = n - have
+        if (rest === 0) return
+        const parts = byKey.get(key)?.components || []
+        if (parts.length === 0) missing[key] = (missing[key] || 0) + rest
+        else for (const p of parts) take(p, rest)
+    }
+    // Compounds first: a compound in the bag saves its parts for the rest.
+    const depth = (k) => countAll(baseCosts(aspects)[k])
+    const order = Object.keys(need || {}).sort((a, b) => depth(b) - depth(a))
+    for (const k of order) take(k, need[k])
+    return missing
+}
+
+/**
+ * The cheapest chain between two anchors that the bag can pay for, on the
+ * aspect links only (at least distance − 1 cells; the grid leaves room for
+ * longer chains). The bag counts as the base aspects it holds, compounds
+ * taken apart. { total, bases, aspects } or null when nothing fits.
+ */
+export function affordableCost(graph, aspects, anchors, bag) {
+    if (anchors?.length !== 2) return null
+    const costs = baseCosts(aspects)
+    const bases = Object.keys(costs).filter((k) => countAll(costs[k]) === 1)
+    const budget = bases.map((b) => Object.entries(bag || {})
+        .reduce((s, [k, n]) => s + (costs[k]?.[b] || 0) * Math.max(0, n), 0))
+    const [a, b] = anchors
+    const minCells = Math.max(1, hexDistance(a, b) - 1)
+    const add = (used, aspect) => {
+        const out = used.slice()
+        for (const [k, n] of Object.entries(costs[aspect])) {
+            const i = bases.indexOf(k)
+            out[i] += n
+            if (out[i] > budget[i]) return null
+        }
+        return out
+    }
+    const seen = new Set()
+    const queue = minHeap()
+    const push = (aspect, len, used, chain) => {
+        const id = `${aspect}|${len}|${used.join(',')}`
+        if (seen.has(id)) return
+        seen.add(id)
+        queue.push(countAll(Object.fromEntries(used.map((n, i) => [i, n]))), { aspect, len, used, chain })
+    }
+    for (const asp of graph.linkedTo(a.aspect)) {
+        const used = add(bases.map(() => 0), asp)
+        if (used) push(asp, 1, used, [asp])
+    }
+    let steps = 0
+    while (queue.size() && steps++ < 200000) {
+        const [, cur] = queue.pop()
+        if (cur.len >= minCells && graph.linked(cur.aspect, b.aspect)) {
+            const usedAspects = {}
+            for (const k of cur.chain) usedAspects[k] = (usedAspects[k] || 0) + 1
+            const out = {}
+            cur.used.forEach((n, i) => { if (n) out[bases[i]] = n })
+            return { total: countAll(out), bases: out, aspects: usedAspects }
+        }
+        for (const asp of graph.linkedTo(cur.aspect)) {
+            const used = add(cur.used, asp)
+            if (used) push(asp, Math.min(cur.len + 1, minCells), used, [...cur.chain, asp])
+        }
+    }
+    return null
+}

@@ -8,7 +8,7 @@ import HexGrid from '../../components/aspects/HexGrid'
 import { spellDescription, spellName } from '../../constants/spellText'
 import { bagEntries, useMagicData } from '../../lib/magic'
 import {
-    allowedCells, ancestry, bagLeft, brokenJoints, cellKey, jointText, ruleText, spentCounts, submitBlocker, validate,
+    allowedCells, ancestry, bagLeft, brokenJoints, cellKey, jointText, ruleText, affordableCost, shortage, solutionCost, spentCounts, submitBlocker, validate,
 } from '../../lib/research'
 import '../../styles/sheet.css'
 import '../../styles/research.css'
@@ -243,6 +243,7 @@ function ResearchTable({ characterId, spellId, character, topics, spells, notes,
                             </div>
                         )}
                         <div className="research-ancestry">
+                            {editable && <CostHint topic={topic} magic={magic} bag={bag} />}
                             <Button variant="ghost" aria-expanded={showAncestry} onClick={() => setShowAncestry(!showAncestry)}>
                                 {showAncestry ? 'Скрыть подсказку' : 'Подсказка: родство якорей'}
                             </Button>
@@ -383,6 +384,41 @@ const cellsWord = (n) => {
     if (m10 === 1 && m100 !== 11) return 'клетка'
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'клетки'
     return 'клеток'
+}
+
+// «Примерная стоимость решения»: the cheapest chain between the anchors in
+// base aspects, and what the bag lacks for it even after combining.
+function CostHint({ topic, magic, bag }) {
+    // The cheapest chain; if the bag cannot pay for it, the cheapest one it can.
+    const { cost, missing } = useMemo(() => {
+        const cheapest = solutionCost(magic.graph, magic.aspects, topic.radius, topic.anchors)
+        if (!cheapest) return { cost: null, missing: {} }
+        const short = shortage(cheapest.aspects, bag, magic.aspects)
+        if (Object.keys(short).length === 0) return { cost: cheapest, missing: short }
+        const alt = affordableCost(magic.graph, magic.aspects, topic.anchors, bag)
+        if (alt && Object.keys(shortage(alt.aspects, bag, magic.aspects)).length === 0) return { cost: alt, missing: {} }
+        return { cost: cheapest, missing: short }
+    }, [magic, topic, bag])
+    if (!cost) return null
+    const name = (k) => magic.byKey[k]?.nameRu || k
+    const list = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1] || name(a[0]).localeCompare(name(b[0]), 'ru'))
+        .map(([k, n]) => `${name(k)} ×${n}`).join(', ')
+    return (
+        <div className="research-cost" role="status">
+            <p>Примерная стоимость решения: {cost.total} {aspectsWord(cost.total)} (из них {list(cost.bases)}).</p>
+            {Object.keys(missing).length > 0 && (
+                <p className="research-cost-missing">Не хватает: {list(missing)}. Попросите ГМа или поищите во снах.</p>
+            )}
+        </div>
+    )
+}
+
+function aspectsWord(n) {
+    const d = n % 10
+    const h = n % 100
+    if (d === 1 && h !== 11) return 'базовый аспект'
+    if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return 'базовых аспекта'
+    return 'базовых аспектов'
 }
 
 // «Подсказка: родство якорей»: for every pair of anchors the shortest chain

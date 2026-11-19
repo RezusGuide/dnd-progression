@@ -269,6 +269,9 @@
 .research-rule { margin: 0.5rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
 
 .research-ancestry { margin-top: 0.6rem; }
+.research-cost { margin: 0 0 0.4rem; font-size: 0.9rem; }
+.research-cost p { margin: 0 0 0.2rem; }
+.research-cost-missing { color: var(--danger); }
 .research-joints { margin-top: 0.5rem; padding: 0.4rem 0.7rem; border-left: 3px solid var(--danger); font-size: 0.86rem; }
 .research-joints p { margin: 0 0 0.2rem; color: var(--danger); }
 .research-joints ul { margin: 0; padding-left: 1.1rem; }

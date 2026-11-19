@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import aspectsFile from '../../../backend/src/main/resources/data/aspects.json'
 import {
     allowedCells, ancestry, bagLeft, brokenJoints, buildGraph, chainOfLength, gridCells, hexDistance, jointText,
-    recipeFor, ruleText, shortestChain, spentCounts, submitBlocker, validate,
+    recipeFor, ruleText, shortestChain, spentCounts, submitBlocker, validate, baseCosts, solutionCost, shortage, affordableCost,
 } from './research'
 import { spellSlotsFor } from './dnd-rules'
 
@@ -175,5 +175,49 @@ describe('placing and the bag', () => {
         const good = [{ q: 1, r: 0, aspect: 'mirage' }]
         expect(submitBlocker(validate(realGraph, 4, anchors, good), good, {})).toBe('Не хватает аспектов в сумке')
         expect(submitBlocker(validate(realGraph, 4, anchors, good), good, { mirage: 1 })).toBeNull()
+    })
+})
+
+describe('solution cost', () => {
+    it('counts compounds in base aspects', () => {
+        const costs = baseCosts(aspects)
+        expect(costs.dawn).toEqual({ dawn: 1 })
+        expect(costs.flame).toEqual({ dawn: 1, steam: 1 })
+        expect(costs.life).toEqual({ dawn: 1, shadow: 1, rift: 1 })
+        expect(costs.machine).toEqual({ order: 1, steam: 2 })
+    })
+
+    it('finds the cheapest chain between two anchors', () => {
+        // dawn (-2,0) and storm (1,0): two cells between them,
+        // dawn → flame → steam → storm (flame 2 + steam 1).
+        const cost = solutionCost(graph, aspects, 4, anchors)
+        expect(cost.total).toBe(3)
+        expect(cost.bases).toEqual({ dawn: 1, steam: 2 })
+        expect(cost.aspects).toEqual({ flame: 1, steam: 1 })
+    })
+
+    it('says what the bag cannot cover even by combining', () => {
+        const need = { flame: 1, steam: 1 }
+        expect(shortage(need, { flame: 1, steam: 1 }, aspects)).toEqual({})
+        expect(shortage(need, { dawn: 1, steam: 2 }, aspects)).toEqual({})
+        expect(shortage(need, { dawn: 1 }, aspects)).toEqual({ steam: 2 })
+        expect(shortage(need, {}, aspects)).toEqual({ dawn: 1, steam: 2 })
+        expect(shortage({ life: 1 }, { decay: 1 }, aspects)).toEqual({ dawn: 1 })
+    })
+})
+
+describe('a chain the bag can pay for', () => {
+    it('goes around a missing base aspect when it can', () => {
+        // The cheapest chain needs Пар ×2; this bag has only one.
+        const bag = { dawn: 3, shadow: 3, rift: 3, dream: 3, steam: 1 }
+        const cheapest = solutionCost(graph, aspects, 4, anchors)
+        expect(shortage(cheapest.aspects, bag, aspects)).toEqual({ steam: 1 })
+        const alt = affordableCost(graph, aspects, anchors, bag)
+        expect(alt.total).toBe(6)
+        expect(alt.bases.steam || 0).toBeLessThanOrEqual(1)
+        expect(shortage(alt.aspects, bag, aspects)).toEqual({})
+    })
+    it('gives up when nothing fits', () => {
+        expect(affordableCost(graph, aspects, anchors, { dawn: 1 })).toBeNull()
     })
 })
