@@ -364,6 +364,9 @@ describe('campaign creation rules', () => {
         expect(campaignRules(null)).toBe(SRD_RULES)
         expect(rulesText(DEFAULT_CAMPAIGN_RULES)).toBe('база 8, 20 очков, максимум 15')
         expect(rulesText(SRD_RULES)).toBe('база 8, 27 очков, максимум без ограничения')
+        expect(rulesText({ ...DEFAULT_CAMPAIGN_RULES, pool: 22 })).toBe('база 8, 22 очка, максимум 15')
+        expect(rulesText({ ...DEFAULT_CAMPAIGN_RULES, pool: 21 })).toBe('база 8, 21 очко, максимум 15')
+        expect(rulesText({ ...DEFAULT_CAMPAIGN_RULES, pool: 12 })).toBe('база 8, 12 очков, максимум 15')
     })
 
     it('burns off the racial bonus above the campaign maximum', () => {

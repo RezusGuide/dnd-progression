@@ -241,7 +241,7 @@ export function ClassStep({ draft, set, data }) {
     const locked = data.classes.filter((c) => isLocked(c) && match(c))
     return (
         <>
-            <Hint>Не знаете, кого выбрать? Воин прост в освоении, волшебник — для любителей читать.</Hint>
+            <Hint id="wizard-class">Не знаете, кого выбрать? Воин прост в освоении, волшебник — для любителей читать.</Hint>
             <SearchField label="Поиск класса" value={query} onChange={setQuery} />
             <div className="wiz-grid">
                 {open.map((c) => (
@@ -496,7 +496,8 @@ export function SkillsStep({ draft, set, data }) {
 export function CantripsStep({ draft, set, data }) {
     const limit = cantripLimit(draft, data.classes)
     const upper = draft.classKey.toUpperCase()
-    const cantrips = data.spells.filter((s) => s.level === 0)
+    // Alphabetical by the Russian name, as in the GM's reference.
+    const cantrips = data.spells.filter((s) => s.level === 0).sort((a, b) => spellName(a).localeCompare(spellName(b), 'ru'))
     const own = cantrips.filter((s) => (s.classes || []).includes(upper))
     const list = own.length ? own : cantrips
     const manual = isManualClass(selectedClass(draft, data.classes))

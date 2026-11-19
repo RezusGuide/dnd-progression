@@ -67,8 +67,16 @@ public class CampaignService {
     /** «база 8, 20 очков, максимум 15» - the same words as the wizard. */
     public static String rulesText(Campaign c) {
         CharacterRules.AbilityRules r = CharacterRules.AbilityRules.of(c);
-        return "база " + r.base() + ", " + r.pool() + " очков, максимум " + (r.maxFinal() == null ? "без ограничения" : r.maxFinal())
+        return "база " + r.base() + ", " + r.pool() + " " + pointsWord(r.pool()) + ", максимум " + (r.maxFinal() == null ? "без ограничения" : r.maxFinal())
                 + ", способы " + String.join("/", c.getAbilityMethods()) + (r.racialBonuses() ? "" : ", без бонусов расы");
+    }
+
+    static String pointsWord(int n) {
+        int d = n % 10;
+        int h = n % 100;
+        if (d == 1 && h != 11) return "очко";
+        if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "очка";
+        return "очков";
     }
 
     private User gm(Long userId) {

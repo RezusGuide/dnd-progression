@@ -362,9 +362,18 @@ export function campaignRules(campaign) {
     }
 }
 
+// 1 очко, 2 очка, 5 очков
+export function pointsWord(n) {
+    const d = n % 10
+    const h = n % 100
+    if (d === 1 && h !== 11) return 'очко'
+    if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return 'очка'
+    return 'очков'
+}
+
 // «база 8, 20 очков, максимум 15»
 export function rulesText(rules) {
-    return `база ${rules.base}, ${rules.pool} очков, максимум ${rules.maxFinal ?? 'без ограничения'}`
+    return `база ${rules.base}, ${rules.pool} ${pointsWord(rules.pool)}, максимум ${rules.maxFinal ?? 'без ограничения'}`
 }
 
 // Point-buy cost from `base` to `score`: each step up to 13 costs 1, each

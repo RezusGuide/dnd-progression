@@ -206,7 +206,10 @@ function Summary({ draft, data, full = false }) {
                 {hp != null && <><dt>Хиты</dt><dd>{hp}</dd></>}
                 {full && <><dt>Руна, уровень</dt><dd>{data.runes.find((r) => r.key === draft.runeTier)?.nameRu}, {draft.startLevel} уровень</dd></>}
             </dl>
-            <p className="wiz-sum-line wiz-sum-rules">{campaign ? 'Правила кампании' : 'Правила книги'}: {rulesText(data.rules)}</p>
+            <p className="wiz-sum-line wiz-sum-rules">
+                {campaign ? `Правила кампании: ${rulesText(data.rules)}`
+                    : data.gm ? `Правила книги: ${rulesText(data.rules)}` : 'Правила кампании: выберите кампанию на первом шаге'}
+            </p>
             {finals && (
                 <div className="wiz-sum-abilities">
                     {ABILITY_KEYS.map((k) => (

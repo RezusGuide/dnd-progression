@@ -66,7 +66,7 @@ export default function CampaignForm({ campaign = null, onSave, onCancel }) {
             <Field label="Описание" as="textarea" rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} />
 
             <Dossier tab="Правила создания персонажей" className="campaign-rules">
-                <p className="wiz-help">Действуют на новых персонажей этой кампании. Уже заведённые дела не меняются.</p>
+                <p className="campaign-help">Действуют на новых персонажей этой кампании. Уже заведённые дела не меняются.</p>
                 <div className="campaign-rules-grid">
                     <Field label="База" type="number" min={3} max={15} value={form.base}
                         hint="С этого значения начинается каждая характеристика."
@@ -78,7 +78,7 @@ export default function CampaignForm({ campaign = null, onSave, onCancel }) {
                         hint={fullCost != null ? `Одна характеристика до ${rules.maxBought} стоит ${fullCost} очков.` : 'Не ниже базы.'}
                         onChange={(e) => set({ maxBought: e.target.value })} />
                     <div className="ui-field">
-                        <label className="wiz-skill">
+                        <label className="campaign-check">
                             <input type="checkbox" checked={form.limitFinal} onChange={(e) => set({ limitFinal: e.target.checked })} />
                             <span>Максимум с бонусами расы</span>
                         </label>
@@ -92,17 +92,17 @@ export default function CampaignForm({ campaign = null, onSave, onCancel }) {
                 <fieldset className="campaign-methods">
                     <legend className="sheet-label">Способы распределения</legend>
                     {ABILITY_METHODS.map((m) => (
-                        <label key={m} className="wiz-skill">
+                        <label key={m} className="campaign-check">
                             <input type="checkbox" checked={form.methods.includes(m)} onChange={() => toggleMethod(m)} />
                             <span>{METHOD_LABEL[m]}</span>
                         </label>
                     ))}
                 </fieldset>
-                <label className="wiz-skill">
+                <label className="campaign-check">
                     <input type="checkbox" checked={form.racialBonuses} onChange={(e) => set({ racialBonuses: e.target.checked })} />
                     <span>Бонусы расы к характеристикам</span>
                 </label>
-                <p className="wiz-help" role="status">Игроки увидят: «Правила кампании: {rulesText(rules)}».</p>
+                <p className="campaign-help" role="status">Игроки увидят: «Правила кампании: {rulesText(rules)}».</p>
             </Dossier>
 
             {error && <p className="ui-field-error" role="alert"><span aria-hidden="true">✕</span> {error}</p>}

@@ -14,6 +14,7 @@ import Characters from './pages/Characters'
 import Campaigns from './pages/Campaigns'
 import CampaignView from './pages/CampaignView'
 import { Loader } from './components/ui'
+import { safeNext } from './api/session'
 
 // The big screens load on first visit, so the first page stays light.
 const ErrorGallery = lazy(() => import('./pages/ErrorGallery'))
@@ -43,6 +44,18 @@ const Cheatsheet = lazy(() => import('./pages/gm/Cheatsheet'))
 const Journal = lazy(() => import('./pages/gm/Journal'))
 
 // Guests go to the Проходная, which sends them back here after signing in.
+// The gate: signed-in visitors go on to where they were heading (the page
+// that bounced them, or ?next= after «Пропуск просрочен»), else home.
+function LoginGate() {
+    const { user } = useAuth()
+    const location = useLocation()
+    if (!user) return <Login />
+    const from = location.state?.from?.pathname
+        ? `${location.state.from.pathname}${location.state.from.search || ''}`
+        : safeNext(new URLSearchParams(location.search).get('next'))
+    return <Navigate to={from} replace />
+}
+
 function ProtectedRoute({ children }) {
     const { user } = useAuth()
     const location = useLocation()
@@ -50,7 +63,6 @@ function ProtectedRoute({ children }) {
 }
 
 function AppRoutes() {
-    const { user } = useAuth()
     return (
         <Suspense fallback={<div className="parchment-page"><Loader /></div>}>
         <Routes>
@@ -96,7 +108,7 @@ function AppRoutes() {
             {/* No self-registration anymore - you create every account
                 yourself from /gm/accounts and hand out the login directly, so
                 there's no public sign-up page to route to. */}
-            <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+            <Route path="/login" element={<LoginGate />} />
 
             {import.meta.env.DEV && <Route path="/__errors" element={<ErrorGallery />} />}
 
